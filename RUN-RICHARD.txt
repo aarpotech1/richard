@@ -1,0 +1,35 @@
+RICHARD — HOW TO RUN HIM
+=====================================================================
+Richard is a working application: a study companion and design
+builder carrying a whole college. He runs on your own computer,
+offline, from this folder. Nothing to install beyond Python 3.
+
+START HIM
+  Windows:  double-click is not needed — open a command prompt
+            in this folder and run:  py server.py
+            (or: python server.py)
+  Linux / Mac: open a terminal in this folder and run:
+            python3 server.py
+  Then open your browser to:  http://localhost:8080/richard
+  The study companion app stands at http://localhost:8080/ too.
+
+WHAT HE DOES
+  · Studies aboard: his college (mathematics, English and
+    writing, social studies, science, computer science, AI,
+    arts-humanities-languages, advanced research) and his own
+    design course.
+  · Ask him: he answers from what he has studied and names his
+    source — or says his notes do not cover it.
+  · Teach him: give him a topic and he keeps it as his notes.
+  · Quiz: he quizzes you and tracks mastery per topic.
+  · Build: give him a studied build order and he takes it apart,
+    checks every file, and packages it.
+  · His papers — who he is, his brain, his heart, his DNA —
+    ride in the richard/ folder and read in the app.
+
+THE SWITCH
+  Close the server window (or press Ctrl+C) and Richard is off.
+  Everything stays on your machine; nothing leaves it.
+
+By AARPOTECH. For AI and human learning only.
+"Minty Moe, by Richard Dale Medcoff Jr., AARPOTECH"
