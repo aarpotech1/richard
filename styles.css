@@ -183,3 +183,56 @@ main { flex: 1; overflow: hidden; display: flex; }
 }
 .log .dot { width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 10px rgba(62,224,143,0.7); flex: none; }
 .log .t { display: block; font-size: 11px; color: var(--muted); margin-top: 3px; letter-spacing: 0.05em; }
+
+/* Teach */
+.teach { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.teach label {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 6px;
+}
+.teach input, .teach textarea {
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 15px;
+  font-family: inherit;
+  line-height: 1.5;
+  outline: none;
+}
+.teach textarea { resize: vertical; min-height: 160px; }
+.teach input:focus, .teach textarea:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 2px rgba(56, 225, 255, 0.12);
+}
+.teach button {
+  margin-top: 10px;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #04121a;
+  background: linear-gradient(135deg, var(--cyan), var(--violet));
+}
+.teach button:disabled { opacity: 0.6; }
+
+.topic-meta {
+  display: inline-block;
+  margin-bottom: 4px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ok);
+}
+.doc .topics-head {
+  margin-top: 34px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}

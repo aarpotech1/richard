@@ -20,6 +20,7 @@
       <button class="tab is-on" data-view="study" role="tab">Study</button>
       <button class="tab" data-view="ask" role="tab">Ask</button>
       <button class="tab" data-view="log" role="tab">Log</button>
+      <button class="tab" data-view="teach" role="tab">Teach</button>
     </nav>
   </header>
 
@@ -51,6 +52,19 @@
       <h2>Study log</h2>
       <ul class="log" id="log"></ul>
       <p class="muted">Ricky 2 read one source document and filed its notes. Nothing is sent off this device.</p>
+    </section>
+
+    <section id="view-teach" class="view">
+      <h2>Teach Ricky 2</h2>
+      <p class="muted">Give a topic a title and paste the material. Ricky 2 studies it on this device and answers from it alongside his other notes.</p>
+      <form class="teach" id="teach-form">
+        <label for="teach-title">Topic title</label>
+        <input id="teach-title" type="text" autocomplete="off" placeholder="e.g. The design of Ricky 2" maxlength="120">
+        <label for="teach-text">Material</label>
+        <textarea id="teach-text" rows="10" placeholder="Paste the text Ricky 2 should study…"></textarea>
+        <button type="submit">Teach Ricky 2</button>
+        <p class="muted" id="teach-status"></p>
+      </form>
     </section>
   </main>
 

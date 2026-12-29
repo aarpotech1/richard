@@ -2,7 +2,10 @@
   'use strict';
 
   var SOURCE = 'knowledge/quantum-ai-bots.md';
+  var STORAGE_KEY = 'ricky2.topics';
   var sections = [];
+  var topics = [];
+  var entries = [];
   var docTitle = 'Study: Quantum AI Bots';
   var startedAt = Date.now();
 
@@ -81,19 +84,79 @@
   }
 
   function renderDoc() {
-    var html = sections.map(function (s) {
+    var base = sections.map(function (s) {
       return '<h3>' + escapeHtml(s.title) + '</h3>\n' + renderMarkdown(s.body);
     }).join('\n');
-    el('doc').innerHTML = html;
+    var taught = '';
+    if (topics.length) {
+      taught = '<div class="topics-head"><h2>Taught by the Captain</h2></div>' +
+        topics.map(function (t) {
+          return '<div class="topic"><span class="topic-meta">Added ' + escapeHtml(t.addedAt) + '</span>' +
+            '<h3>' + escapeHtml(t.title) + '</h3>\n' +
+            t.paragraphs.map(function (p) { return renderMarkdown(p); }).join('\n') +
+            '</div>';
+        }).join('\n');
+    }
+    el('doc').innerHTML = base + taught;
+    el('doc-meta').textContent = sections.length + ' sections' +
+      (topics.length ? ' · ' + topics.length + ' topic' + (topics.length === 1 ? '' : 's') + ' taught' : '') +
+      ' · local study document';
+  }
+
+  // Split pasted material into searchable paragraphs.
+  function topicParagraphs(text) {
+    return String(text)
+      .replace(/\r/g, '')
+      .split(/\n\s*\n/)
+      .map(function (p) { return p.trim(); })
+      .filter(Boolean);
+  }
+
+  function loadTopics() {
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      var parsed = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(parsed)) {
+        topics = parsed.filter(function (t) {
+          return t && typeof t.title === 'string' && Array.isArray(t.paragraphs) && t.paragraphs.length;
+        });
+      }
+    } catch (e) {
+      topics = [];
+    }
+  }
+
+  function saveTopics() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(topics));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function buildIndex() {
+    entries = [];
+    sections.forEach(function (s) {
+      entries.push({ title: s.title, body: s.body, source: s.title, base: true });
+    });
+    topics.forEach(function (t) {
+      t.paragraphs.forEach(function (p) {
+        entries.push({ title: t.title, body: p, source: t.title + ' (taught)', base: false });
+      });
+    });
   }
 
   function renderLog() {
     var items = [
       'Ricky 2 started a study session on this device.',
       'Read study document: ' + docTitle + ' (' + sections.length + ' sections).',
-      'Indexed ' + wordCount() + ' words of notes on quantum AI bots.',
-      'Ready to answer questions from the study.'
+      'Indexed ' + wordCount() + ' words of notes on quantum AI bots.'
     ];
+    topics.forEach(function (t) {
+      items.push('Studied topic taught by the Captain: "' + t.title + '" (' + t.paragraphs.length + ' paragraphs).');
+    });
+    items.push('Ready to answer questions from everything studied.');
     el('log').innerHTML = items.map(function (text, i) {
       var stamp = new Date(startedAt + i * 400).toLocaleTimeString();
       return '<li><span class="dot"></span><div>' + escapeHtml(text) +
@@ -102,9 +165,14 @@
   }
 
   function wordCount() {
-    return sections.reduce(function (n, s) {
+    var base = sections.reduce(function (n, s) {
       return n + (s.title + ' ' + s.body).split(/\s+/).filter(Boolean).length;
     }, 0);
+    return topics.reduce(function (n, t) {
+      return n + t.paragraphs.reduce(function (m, p) {
+        return m + (t.title + ' ' + p).split(/\s+/).filter(Boolean).length;
+      }, 0);
+    }, base);
   }
 
   var STOP = ('the a an and or of to in on for is are was were be been being it its this that these those with from by as at about into can could do does did you your i me my we our what which who whom how why when where not no yes if then than so such but also just very more most some any all each other there here their them they he she his her have has had will would should may might must than too own same only over under again further once'.split(' '));
@@ -119,21 +187,22 @@
     var q = terms(question);
     if (!q.length) { return null; }
     var best = null;
-    sections.forEach(function (s) {
-      var text = (s.title + ' ' + s.body).toLowerCase();
+    entries.forEach(function (entry) {
+      var text = (entry.title + ' ' + entry.body).toLowerCase();
       var score = 0;
       q.forEach(function (t) {
         var hits = text.split(t).length - 1;
         score += hits;
-        if (s.title.toLowerCase().indexOf(t) !== -1) { score += 4; }
+        if (entry.title.toLowerCase().indexOf(t) !== -1) { score += 4; }
       });
-      if (!best || score > best.score) { best = { section: s, score: score }; }
+      if (!best || score > best.score) { best = { entry: entry, score: score }; }
     });
     return best && best.score > 0 ? best : null;
   }
 
-  function excerpt(section) {
-    var lines = section.body.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+  function excerpt(entry) {
+    if (!entry.base) { return entry.body; }
+    var lines = entry.body.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
     return lines.slice(0, 6).join('\n\n');
   }
 
@@ -141,23 +210,26 @@
     var q = question.trim();
     var lower = q.toLowerCase();
     if (/^(hi|hello|hey|yo)\b/.test(lower)) {
-      return { html: '<p>Ricky 2 online. Ask me about the quantum AI bots study.</p>', source: null };
+      return { html: '<p>Ricky 2 online. Ask me about anything I have studied.</p>', source: null };
     }
     if (/who are you|your name|what are you/.test(lower)) {
-      return { html: '<p>I am Ricky 2. I studied the quantum AI bots document and answer from it.</p>', source: null };
+      return { html: '<p>I am Ricky 2. I study the documents I am given and answer from them.</p>', source: null };
     }
     if (/what did you study|summary|summarize|summarise|overview/.test(lower)) {
       var last = sections[sections.length - 1] || sections[0];
-      return { html: renderMarkdown(last.body), source: last.title };
+      var intro = '<p>I have studied the quantum AI bots document and ' + topics.length +
+        ' topic' + (topics.length === 1 ? '' : 's') + ' taught to me' +
+        (topics.length ? ': ' + topics.map(function (t) { return escapeHtml(t.title); }).join(', ') + '.' : '.') + '</p>';
+      return { html: intro + renderMarkdown(last.body), source: last.title };
     }
     var best = findBest(q);
     if (!best) {
       return {
-        html: '<p>I found nothing in the study on that. My notes cover: the trading scam, regulators, real quantum computing, quantum machine learning, and the small non-scam trading tools.</p>',
+        html: '<p>I found nothing in my notes on that. I can be taught new topics on the Teach tab.</p>',
         source: null
       };
     }
-    return { html: renderMarkdown(excerpt(best.section)), source: best.section.title };
+    return { html: renderMarkdown(excerpt(best.entry)), source: best.entry.source };
   }
 
   function pushMessage(role, html, source) {
@@ -182,7 +254,7 @@
     input.value = '';
     var typing = document.createElement('div');
     typing.className = 'msg bot';
-    typing.innerHTML = '<div class="who">RICKY 2</div><div class="body typing">Searching the study…</div>';
+    typing.innerHTML = '<div class="who">RICKY 2</div><div class="body typing">Searching my notes…</div>';
     var chat = el('chat');
     chat.appendChild(typing);
     chat.scrollTop = chat.scrollHeight;
@@ -203,11 +275,47 @@
     });
   }
 
+  function handleTeach(e) {
+    e.preventDefault();
+    var titleEl = el('teach-title');
+    var textEl = el('teach-text');
+    var status = el('teach-status');
+    var title = titleEl.value.trim();
+    var paragraphs = topicParagraphs(textEl.value.trim());
+    if (!title) {
+      status.textContent = 'Give the topic a title first.';
+      titleEl.focus();
+      return;
+    }
+    if (!paragraphs.length) {
+      status.textContent = 'Paste the material for Ricky 2 to study.';
+      textEl.focus();
+      return;
+    }
+    topics.push({
+      title: title,
+      paragraphs: paragraphs,
+      addedAt: new Date().toLocaleDateString()
+    });
+    var saved = saveTopics();
+    buildIndex();
+    renderDoc();
+    renderLog();
+    titleEl.value = '';
+    textEl.value = '';
+    status.textContent = saved
+      ? 'Studied "' + title + '". Ask Ricky 2 about it on the Ask tab.'
+      : 'Studied "' + title + '" for this session only (this browser blocked local storage).';
+    el('status').textContent = 'Studied ' + topics.length + ' taught topic' + (topics.length === 1 ? '' : 's');
+  }
+
   function boot() {
     Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (t) {
       t.addEventListener('click', function () { switchView(t.getAttribute('data-view')); });
     });
     el('ask-form').addEventListener('submit', handleAsk);
+    el('teach-form').addEventListener('submit', handleTeach);
+    loadTopics();
 
     fetch(SOURCE, { cache: 'no-store' })
       .then(function (r) {
@@ -219,8 +327,8 @@
         if (titleMatch) { docTitle = titleMatch[1].trim(); }
         sections = parseSections(md);
         el('doc-title').textContent = docTitle;
-        el('doc-meta').textContent = sections.length + ' sections · local study document';
-        el('status').textContent = 'Study logged';
+        buildIndex();
+        el('status').textContent = topics.length ? 'Studied ' + topics.length + ' taught topic' + (topics.length === 1 ? '' : 's') : 'Study logged';
         renderDoc();
         renderLog();
       })
