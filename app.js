@@ -253,8 +253,14 @@
     var input = el('ask-input');
     var q = input.value.trim();
     if (!q) { return; }
-    pushMessage('user', '<p>' + escapeHtml(q) + '</p>', null);
     input.value = '';
+    setVoiceHint('');
+    askQuestion(q, false);
+  }
+
+  function askQuestion(q, viaVoice) {
+    pushMessage('user', '<p>' + escapeHtml(q) + '</p>', null);
+    stopSpeaking();
     var typing = document.createElement('div');
     typing.className = 'msg bot';
     typing.innerHTML = '<div class="who">RICKY 2</div><div class="body typing">Searching my notes…</div>';
@@ -266,7 +272,125 @@
       chat.removeChild(typing);
       var a = answer(q);
       pushMessage('bot', a.html, a.source);
+      if (viaVoice && !speak(plainText(a.html))) {
+        setVoiceHint('Read-aloud is not available here — the answer is on screen.');
+      }
     }, 320);
+  }
+
+  // ---- Voice ----
+
+  function setVoiceHint(text, isError) {
+    var hint = el('voice-hint');
+    if (!hint) { return; }
+    hint.textContent = text || '';
+    hint.classList.toggle('is-error', !!isError);
+  }
+
+  function plainText(html) {
+    var tmp = document.createElement('div');
+    tmp.innerHTML = html;
+    return tmp.textContent.replace(/\s+/g, ' ').trim();
+  }
+
+  function stopSpeaking() {
+    if (window.speechSynthesis) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+  }
+
+  function speak(text) {
+    if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== 'function') {
+      return false;
+    }
+    try {
+      stopSpeaking();
+      var utter = new window.SpeechSynthesisUtterance(text);
+      utter.lang = navigator.language || 'en-US';
+      utter.rate = 1;
+      window.speechSynthesis.speak(utter);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function setupVoice() {
+    var mic = el('ask-mic');
+    if (!mic) { return; }
+    var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!Recognition) {
+      mic.classList.add('is-hidden');
+      setVoiceHint('Voice questions are not available in this browser — type your question instead.');
+      return;
+    }
+
+    var recognition = new Recognition();
+    recognition.lang = navigator.language || 'en-US';
+    recognition.interimResults = true;
+    recognition.continuous = false;
+    recognition.maxAlternatives = 1;
+
+    var listening = false;
+
+    function setListening(on) {
+      listening = on;
+      mic.classList.toggle('is-listening', on);
+      mic.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+
+    recognition.onstart = function () {
+      setListening(true);
+      setVoiceHint('Listening… tap the microphone again to stop.');
+    };
+
+    recognition.onresult = function (event) {
+      var transcript = '';
+      var isFinal = false;
+      for (var i = event.resultIndex; i < event.results.length; i++) {
+        transcript += event.results[i][0].transcript;
+        if (event.results[i].isFinal) { isFinal = true; }
+      }
+      transcript = transcript.trim();
+      if (transcript) { el('ask-input').value = transcript; }
+      if (isFinal && transcript) {
+        el('ask-input').value = '';
+        setVoiceHint('Heard: "' + transcript + '"');
+        askQuestion(transcript, true);
+      }
+    };
+
+    recognition.onerror = function (event) {
+      var code = event && event.error ? event.error : '';
+      if (code === 'not-allowed' || code === 'service-not-allowed') {
+        setVoiceHint('Microphone not allowed — type your question instead.', true);
+      } else if (code === 'no-speech') {
+        setVoiceHint('I did not hear anything. Tap the microphone and try again, or type your question.');
+      } else if (code === 'aborted') {
+        setVoiceHint('');
+      } else {
+        setVoiceHint('Voice input had a problem — type your question instead.', true);
+      }
+    };
+
+    recognition.onend = function () {
+      setListening(false);
+    };
+
+    mic.addEventListener('click', function () {
+      if (listening) {
+        try { recognition.stop(); } catch (e) {}
+        setVoiceHint('');
+        return;
+      }
+      stopSpeaking();
+      try {
+        recognition.start();
+      } catch (e) {
+        setListening(false);
+        setVoiceHint('Voice input could not start — type your question instead.', true);
+      }
+    });
   }
 
   function switchView(name) {
@@ -482,6 +606,7 @@
     });
     el('ask-form').addEventListener('submit', handleAsk);
     el('teach-form').addEventListener('submit', handleTeach);
+    setupVoice();
     loadTopics();
     renderQuiz();
     loadQuiz().then(renderQuiz);

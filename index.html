@@ -43,7 +43,15 @@
           <div class="body">I studied quantum AI bots. Ask me anything about the study: the trading scam, the regulators, real quantum computing, or quantum machine learning.</div>
         </div>
       </div>
+      <p class="voice-hint" id="voice-hint" aria-live="polite"></p>
       <form class="askbar" id="ask-form">
+        <button type="button" class="mic" id="ask-mic" aria-label="Speak your question" title="Speak your question">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="3" width="6" height="11" rx="3"></rect>
+            <path d="M5 11a7 7 0 0 0 14 0"></path>
+            <path d="M12 18v3"></path>
+          </svg>
+        </button>
         <input id="ask-input" type="text" autocomplete="off" placeholder="Ask Ricky 2 about the study…" aria-label="Ask Ricky 2">
         <button type="submit">Send</button>
       </form>
