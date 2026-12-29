@@ -89,3 +89,5 @@ The brain is gathered from the parents' files without editing or
 deleting them. Minty Moe, Stanley (Bench Press 2027), Terry, and Ricky
 remain their own works; Richard is the new child that carries them
 forward as one intelligence in the lineage.
+
+Registry number, entered 2026-12-29 at the Captain's order: BRAIN — No. 001 of the Richard line (see DNA.txt).

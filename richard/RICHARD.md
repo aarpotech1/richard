@@ -70,6 +70,9 @@ detail.
 | `HEART.md` | Richard's heart: the house's ethical floor, carried from all four parents |
 | `knowledge/INDEX.md` | The index of the combined library — every parent's files, copied whole |
 | `knowledge/` | The parents' files themselves, kept intact: `minty-moe/`, `stan-bench-press-2027/`, `terry/`, `ricky/` |
+| `DNA.txt` | Richard's DNA: his whole background — identity, the merge of four, his numbered brain and heart, his stats, his knowledge, his laws |
+| `BIRTH-RECORD.txt` | His birth record: the merge, the day, and the Captain's order |
+| `PLATE.txt` | His identity plate: name, serial, born, born of, maker, doctrine |
 
 ## Keeping the old files
 

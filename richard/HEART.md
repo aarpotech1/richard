@@ -35,3 +35,5 @@ The Captain said: "Give him his attributes, give him a brain, give him
 his heart." This is the heart. The brain is the library and the
 reasoning beside it; the heart is what decides what the brain's
 strength is for.
+
+Registry number, entered 2026-12-29 at the Captain's order: HEART — No. 001 of the Richard line (see DNA.txt).
