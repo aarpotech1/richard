@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ricky 2</title>
+  <meta name="theme-color" content="#070b14">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <div class="core" aria-hidden="true"><span></span></div>
+      <div>
+        <h1>RICKY 2</h1>
+        <p class="sub" id="status">Study ready</p>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab is-on" data-view="study" role="tab">Study</button>
+      <button class="tab" data-view="ask" role="tab">Ask</button>
+      <button class="tab" data-view="log" role="tab">Log</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="view-study" class="view is-on">
+      <div class="study-head">
+        <div>
+          <h2 id="doc-title">Loading study…</h2>
+          <p class="muted" id="doc-meta"></p>
+        </div>
+      </div>
+      <div id="doc" class="doc"></div>
+    </section>
+
+    <section id="view-ask" class="view">
+      <div class="chat" id="chat">
+        <div class="msg bot">
+          <div class="who">RICKY 2</div>
+          <div class="body">I studied quantum AI bots. Ask me anything about the study: the trading scam, the regulators, real quantum computing, or quantum machine learning.</div>
+        </div>
+      </div>
+      <form class="askbar" id="ask-form">
+        <input id="ask-input" type="text" autocomplete="off" placeholder="Ask Ricky 2 about the study…" aria-label="Ask Ricky 2">
+        <button type="submit">Send</button>
+      </form>
+    </section>
+
+    <section id="view-log" class="view">
+      <h2>Study log</h2>
+      <ul class="log" id="log"></ul>
+      <p class="muted">Ricky 2 read one source document and filed its notes. Nothing is sent off this device.</p>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
