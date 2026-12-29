@@ -525,26 +525,34 @@
         if (inTitle) { score += weights[s] * 2; }
       });
       if (matched < need) { return; }
-      if (!best || score > best.score) { best = { entry: entry, score: score, stems: qStems }; }
+      if (!best || score > best.score) { best = { entry: entry, score: score, stems: qStems, weights: weights }; }
     });
     return best;
   }
 
   // Show the paragraph of the section that actually matched, so a question
-  // about one part of a long section does not dump the whole thing.
-  function excerpt(entry, stems) {
+  // about one part of a long section does not dump the whole thing. Paragraphs
+  // are scored with the same rarity weights as the search, so a rare word like
+  // "regulators" beats a paragraph that merely says "quantum" repeatedly, and a
+  // bulleted list that continues the matching paragraph comes along with it.
+  function excerpt(entry, stems, weights) {
     if (!entry.base) { return entry.body; }
     var paras = entry.body.split(/\n\s*\n/).map(function (p) { return p.trim(); }).filter(Boolean);
     if (paras.length <= 1) { return entry.body; }
-    var bestPara = paras[0];
+    var bestIndex = 0;
     var bestScore = 0;
-    paras.forEach(function (p) {
+    paras.forEach(function (p, i) {
       var counts = stemCounts(p);
       var score = 0;
-      (stems || []).forEach(function (s) { score += counts[s] || 0; });
-      if (score > bestScore) { bestScore = score; bestPara = p; }
+      (stems || []).forEach(function (s) {
+        if (counts[s]) { score += (weights && weights[s] ? weights[s] : 1) * Math.min(counts[s], 3); }
+      });
+      if (score > bestScore) { bestScore = score; bestIndex = i; }
     });
-    return bestPara;
+    var out = paras[bestIndex];
+    var next = paras[bestIndex + 1];
+    if (next && /^([-*]|\d+\.)\s/.test(next)) { out += '\n\n' + next; }
+    return out;
   }
 
   function answer(question) {
@@ -570,7 +578,7 @@
         source: null
       };
     }
-    return { html: renderMarkdown(excerpt(best.entry, best.stems)), source: best.entry.source };
+    return { html: renderMarkdown(excerpt(best.entry, best.stems, best.weights)), source: best.entry.source };
   }
 
   function pushMessage(role, html, source) {

@@ -201,9 +201,9 @@ main { flex: 1; overflow: hidden; display: flex; }
   vertical-align: top;
   color: var(--text-soft);
   line-height: 1.45;
-  overflow-wrap: anywhere;
-  word-break: break-word;
+  overflow-wrap: break-word;
 }
+.doc th code, .doc td code { overflow-wrap: anywhere; word-break: break-word; }
 .doc th:first-child, .doc td:first-child { width: 38%; }
 .doc th { background: var(--panel-2); color: var(--text); }
 
@@ -343,6 +343,8 @@ main { flex: 1; overflow: hidden; display: flex; }
   outline: none;
 }
 .teach textarea { resize: vertical; min-height: 160px; }
+.teach input, .teach textarea, .teach button { scroll-margin-top: 150px; }
+.teach { padding-bottom: 24px; }
 .teach input:focus, .teach textarea:focus {
   border-color: var(--cyan);
   box-shadow: 0 0 0 2px var(--user-1);
