@@ -1,6 +1,6 @@
 # Study: Quantum AI Bots
 
-Steve — study log, filed by the Captain. This is what "quantum AI bot" actually means, split into what is real and what is marketing.
+Ricky 2 — study log, filed by the Captain. This is what "quantum AI bot" actually means, split into what is real and what is marketing.
 
 ## 1. Two different things share the name
 
@@ -84,7 +84,7 @@ Some retail trading tools borrow the name legitimately-ish while being ordinary 
 
 These are ordinary trading software. Nothing runs on quantum hardware, and none of them guarantees profit; trading risk remains.
 
-## 5. What Steve concluded
+## 5. What Ricky 2 concluded
 
 1. "Quantum AI bot" in search results almost always means a retail trading bot, and the big consumer "Quantum AI" brand is a known fraud flagged by regulators in a dozen countries.
 2. There is no quantum computer predicting markets. Real quantum advantage is narrow and lives in chemistry, quantum simulation and research labs.
