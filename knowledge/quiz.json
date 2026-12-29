@@ -131,10 +131,10 @@
     ],
     "answer": 1,
     "explain": "If the claim cannot name what the quantum part does, on what hardware, and how it beats a classical baseline, it is marketing.",
-    "section": "5. What Ricky 2 concluded"
+    "section": "5. What Steve concluded"
   },
   {
-    "q": "How does Ricky 2 find the passage that answers a question?",
+    "q": "How does Steve find the passage that answers a question?",
     "choices": [
       "It sends the question to an online model",
       "Keyword scoring over his studied notes, with stems matched and rare words weighted higher",
@@ -146,7 +146,7 @@
     "section": "5. Knowledge and answering"
   },
   {
-    "q": "What does Ricky 2 do when his notes do not cover a question?",
+    "q": "What does Steve do when his notes do not cover a question?",
     "choices": [
       "Guesses from the closest passage",
       "Says he found nothing in his notes and points to the Teach tab",
@@ -189,7 +189,7 @@
     "section": "8. Progress"
   },
   {
-    "q": "Which browser APIs does Ricky 2 use for spoken questions and read-aloud answers?",
+    "q": "Which browser APIs does Steve use for spoken questions and read-aloud answers?",
     "choices": [
       "WebRTC and Web Audio",
       "SpeechRecognition and speechSynthesis",
@@ -201,7 +201,7 @@
     "section": "9. Voice"
   },
   {
-    "q": "What must an AI Ricky backup file contain to be restorable?",
+    "q": "What must a Steve backup file contain to be restorable?",
     "choices": [
       "A screenshot of the progress panel",
       "A fenced JSON block holding the taught topics and progress",

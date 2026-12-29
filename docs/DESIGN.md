@@ -1,10 +1,10 @@
-# AI Ricky — the design of Ricky 2
+# Steve — the design of Steve
 
-This is the design of Ricky 2, the study companion in this project: what he is, how the build is put together, and how each part behaves. Ricky 2 reads this document as one of his own studies.
+This is the design of Steve, the study companion in this project: what he is, how the build is put together, and how each part behaves. Steve reads this document as one of his own studies.
 
-## 1. What Ricky 2 is
+## 1. What Steve is
 
-Ricky 2 is a local study companion. He is given study material — a built-in study document, his own design document, and any topic the Captain teaches him — and he reads it, answers questions from it, quizzes on it, and keeps track of how well the Captain knows it.
+Steve is a local study companion. He is given study material — a built-in study document, his own design document, and any topic the Captain teaches him — and he reads it, answers questions from it, quizzes on it, and keeps track of how well the Captain knows it.
 
 He runs entirely in the browser as a static web app, with no server, no build step and no network calls beyond loading his own files. Everything the Captain teaches him, every quiz result and his theme choice are kept in local storage on the device.
 
@@ -27,28 +27,28 @@ He runs entirely in the browser as a static web app, with no server, no build st
 | `src/topic-quiz.js` | Builds multiple-choice questions from topics taught through the Teach tab |
 | `knowledge/quantum-ai-bots.md` | The first study: quantum AI bots |
 | `knowledge/quiz.json` | The quiz question bank drawn from the quantum AI bots study |
-| `docs/DESIGN.md` | This design; loaded as Ricky 2's second study |
+| `docs/DESIGN.md` | This design; loaded as Steve's second study |
 | `README.md` | What the project is and how to run it |
 
-Data lives in three `localStorage` keys: `ricky2.topics` (taught topics), `ricky2.progress` (quiz results per topic) and `ricky2.theme` (dark or light).
+Data lives in three `localStorage` keys: `ricky2.topics` (taught topics), `ricky2.progress` (quiz results per topic) and `ricky2.theme` (dark or light). The keys keep their original `ricky2.` names so topics, progress and theme saved before the rename to Steve are kept.
 
 ## 4. The screens
 
 ### Study
 
-Shows everything Ricky 2 has studied, in order: the built-in studies (each under its own label) and then a "Taught by the Captain" section listing each taught topic with the date it was added. The document header shows how many sections and topics he holds.
+Shows everything Steve has studied, in order: the built-in studies (each under its own label) and then a "Taught by the Captain" section listing each taught topic with the date it was added. The document header shows how many sections and topics he holds.
 
 ### Ask
 
-A chat with Ricky 2. Typed questions go through the form at the bottom; when the browser supports speech recognition a microphone button sits beside the field for spoken questions. Answers are short extracts from the matching section or topic, followed by a "From:" line naming the source. If nothing matches, he says his notes do not cover it and points to the Teach tab. Questions asked by voice have their answers read back aloud when the browser has speech synthesis; otherwise the answer stays on screen with a note.
+A chat with Steve. Typed questions go through the form at the bottom; when the browser supports speech recognition a microphone button sits beside the field for spoken questions. Answers are short extracts from the matching section or topic, followed by a "From:" line naming the source. If nothing matches, he says his notes do not cover it and points to the Teach tab. Questions asked by voice have their answers read back aloud when the browser has speech synthesis; otherwise the answer stays on screen with a note.
 
 ### Log
 
-The study log: what Ricky 2 loaded, how many words he indexed and which topics were taught to him, each with a timestamp. Below it, the progress panel lists every quizzed topic with the mastery percentage and the right/answered counts, and the backup panel exports and imports everything as one Markdown file.
+The study log: what Steve loaded, how many words he indexed and which topics were taught to him, each with a timestamp. Below it, the progress panel lists every quizzed topic with the mastery percentage and the right/answered counts, and the backup panel exports and imports everything as one Markdown file.
 
 ### Teach
 
-A title field and a text area. On submit the text is split into paragraphs, appended to the taught topics, saved to the device and indexed for Ask, so Ricky 2 answers from it alongside his other notes.
+A title field and a text area. On submit the text is split into paragraphs, appended to the taught topics, saved to the device and indexed for Ask, so Steve answers from it alongside his other notes.
 
 ### Quiz
 
@@ -60,7 +60,7 @@ Each study document is split into sections at its `##` headings; taught topics a
 
 A question is reduced to content words with stop words removed, then to roots by a light suffix trimmer, so "regulates", "regulatory" and "regulation" all meet at the same stem. Each entry is indexed by its stem counts (body and title separately) and a document frequency is kept per stem.
 
-Scoring weights every query stem by how rare it is across the entries, so a word that appears everywhere — a title word like "quantum" — cannot drown out the one word that carries the question. Body hits add their weight (capped at three occurrences), title hits add double. An entry has to match at least half of the query's stems to be considered at all; if none does, Ricky 2 says his notes do not cover the question and points to the Teach tab instead of forcing a wrong answer. Among qualifying entries the highest score wins, and the answer is the paragraph of that entry with the most query overlap, rendered as safe Markdown with the source named.
+Scoring weights every query stem by how rare it is across the entries, so a word that appears everywhere — a title word like "quantum" — cannot drown out the one word that carries the question. Body hits add their weight (capped at three occurrences), title hits add double. An entry has to match at least half of the query's stems to be considered at all; if none does, Steve says his notes do not cover the question and points to the Teach tab instead of forcing a wrong answer. Among qualifying entries the highest score wins, and the answer is the paragraph of that entry with the most query overlap, rendered as safe Markdown with the source named.
 
 This is stemmed keyword retrieval over the notes — no model, no network — so he is fast and predictable, and his limits are clear: he finds the passage that matches the words asked, he does not reason beyond the notes.
 
@@ -94,7 +94,7 @@ The whole palette lives in CSS custom properties on `:root` for the dark theme, 
 
 One Markdown file carries everything: a readable section listing the taught topics and quiz progress, and a fenced `json` block holding the exact data (`topics`, `progress`, app version and export time).
 
-- **Export** builds that file in memory and downloads it as `ai-ricky-backup-<date>.md`.
+- **Export** builds that file in memory and downloads it as `steve-backup-<date>.md`.
 - **Import** reads a chosen file, finds the fenced JSON block (or accepts a plain JSON file), replaces the taught topics and progress, re-saves, re-indexes and re-renders. A file that is not a backup is reported without changing anything.
 
 The built-in studies are not exported because they ship with the app.

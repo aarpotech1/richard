@@ -6,6 +6,7 @@
     { path: 'docs/DESIGN.md' }
   ];
   var QUIZ_SOURCE = 'knowledge/quiz.json';
+  var APP_NAME = 'Steve';
   var TOPIC_KEY = 'ricky2.topics';
   var PROGRESS_KEY = 'ricky2.progress';
   var THEME_KEY = 'ricky2.theme';
@@ -164,7 +165,7 @@
 
   function renderLog() {
     var items = [
-      'Ricky 2 started a study session on this device.'
+      'Steve started a study session on this device.'
     ];
     studies.forEach(function (study) {
       items.push('Read study document: "' + study.title + '" (' + study.sections.length + ' sections).');
@@ -315,14 +316,14 @@
 
   function backupMarkdown() {
     var payload = {
-      app: 'AI Ricky',
+      app: APP_NAME,
       app_version: 1,
       exportedAt: new Date().toISOString(),
       topics: topics,
       progress: progress
     };
     var lines = [];
-    lines.push('# AI Ricky backup');
+    lines.push('# Steve backup');
     lines.push('');
     lines.push('Exported ' + payload.exportedAt + '.');
     lines.push('');
@@ -364,7 +365,7 @@
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
-    a.download = 'ai-ricky-backup-' + new Date().toISOString().slice(0, 10) + '.md';
+    a.download = 'steve-backup-' + new Date().toISOString().slice(0, 10) + '.md';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -379,7 +380,7 @@
     var raw = jsonMatch ? jsonMatch[1] : String(text);
     var data = JSON.parse(raw);
     if (!data || typeof data !== 'object') { throw new Error('not a backup'); }
-    if (data.app && data.app !== 'AI Ricky') { throw new Error('not an AI Ricky backup'); }
+    if (data.app && data.app !== APP_NAME && data.app !== 'AI Ricky') { throw new Error('not a Steve backup'); }
 
     var nextTopics = [];
     if (Array.isArray(data.topics)) {
@@ -429,7 +430,7 @@
           (r.progress === 1 ? '' : 's') + '.';
         el('status').textContent = 'Backup restored';
       } catch (err) {
-        el('backup-status').textContent = 'That file could not be read as an AI Ricky backup. Nothing was changed.';
+        el('backup-status').textContent = 'That file could not be read as a Steve backup. Nothing was changed.';
       }
     };
     reader.onerror = function () {
@@ -559,10 +560,10 @@
     var q = question.trim();
     var lower = q.toLowerCase();
     if (/^(hi|hello|hey|yo)\b/.test(lower)) {
-      return { html: '<p>Ricky 2 online. Ask me about anything I have studied.</p>', source: null };
+      return { html: '<p>Steve online. Ask me about anything I have studied.</p>', source: null };
     }
     if (/who are you|your name|what are you/.test(lower)) {
-      return { html: '<p>I am Ricky 2. I study the documents I am given and answer from them.</p>', source: null };
+      return { html: '<p>I am Steve. I study the documents I am given and answer from them.</p>', source: null };
     }
     if (/what did you study|summary|summarize|summarise|overview/.test(lower)) {
       var names = studies.map(function (s) { return s.title; }).join(', ');
@@ -585,7 +586,7 @@
     var wrap = document.createElement('div');
     wrap.className = 'msg ' + role;
     var inner = '';
-    if (role === 'bot') { inner += '<div class="who">RICKY 2</div>'; }
+    if (role === 'bot') { inner += '<div class="who">STEVE</div>'; }
     inner += '<div class="body">' + html + '</div>';
     if (source) { inner += '<div class="src">From: ' + escapeHtml(source) + '</div>'; }
     wrap.innerHTML = inner;
@@ -609,7 +610,7 @@
     stopSpeaking();
     var typing = document.createElement('div');
     typing.className = 'msg bot';
-    typing.innerHTML = '<div class="who">RICKY 2</div><div class="body typing">Searching my notes…</div>';
+    typing.innerHTML = '<div class="who">STEVE</div><div class="body typing">Searching my notes…</div>';
     var chat = el('chat');
     chat.appendChild(typing);
     chat.scrollTop = chat.scrollHeight;
@@ -788,8 +789,8 @@
 
   function questionPool() {
     var items = quizBank ? quizBank.slice() : [];
-    if (window.RickyTopicQuiz) {
-      items = items.concat(window.RickyTopicQuiz.buildQuestions(topics, vocabulary()));
+    if (window.SteveTopicQuiz) {
+      items = items.concat(window.SteveTopicQuiz.buildQuestions(topics, vocabulary()));
     }
     return items;
   }
@@ -886,7 +887,7 @@
       }
       body.innerHTML =
         '<div class="quiz-intro">' +
-          '<p class="muted">' + total + ' multiple-choice questions drawn from Ricky 2\'s studied notes' +
+          '<p class="muted">' + total + ' multiple-choice questions drawn from Steve\'s studied notes' +
           (topics.length ? ' and the ' + topics.length + ' topic' + (topics.length === 1 ? '' : 's') + ' taught to him' : '') +
           '. Every answer is checked and explained.</p>' +
         '</div>' +
@@ -948,7 +949,7 @@
       return;
     }
     if (!paragraphs.length) {
-      status.textContent = 'Paste the material for Ricky 2 to study.';
+      status.textContent = 'Paste the material for Steve to study.';
       textEl.focus();
       return;
     }
@@ -965,7 +966,7 @@
     titleEl.value = '';
     textEl.value = '';
     status.textContent = saved
-      ? 'Studied "' + title + '". Ask Ricky 2 about it on the Ask tab, or quiz it on the Quiz tab.'
+      ? 'Studied "' + title + '". Ask Steve about it on the Ask tab, or quiz it on the Quiz tab.'
       : 'Studied "' + title + '" for this session only (this browser blocked local storage).';
     el('status').textContent = 'Studied ' + topics.length + ' taught topic' + (topics.length === 1 ? '' : 's');
   }
@@ -1037,7 +1038,7 @@
       buildIndex();
 
       if (!studies.length) {
-        el('doc').innerHTML = '<p class="muted">Ricky 2 could not load his study files.</p>';
+        el('doc').innerHTML = '<p class="muted">Steve could not load his study files.</p>';
         el('status').textContent = 'Study load failed';
       } else {
         el('status').textContent = topics.length
