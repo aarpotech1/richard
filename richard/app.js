@@ -124,6 +124,49 @@
       .catch(function () { box.innerHTML = '<p class="muted">Search failed. Try again.</p>'; });
   }
 
+  function loadCurriculum() {
+    var box = el('course-list');
+    box.innerHTML = '<p class="muted">Loading courses…</p>';
+    fetch('/richard/api/curriculum')
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (!data.courses || !data.courses.length) {
+          box.innerHTML = '<p class="muted">No courses yet.</p>';
+          return;
+        }
+        box.innerHTML = '';
+        data.courses.forEach(function (course) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'course-item';
+          btn.textContent = course.title;
+          btn.addEventListener('click', function () { openCourse(course.path); });
+          box.appendChild(btn);
+        });
+      })
+      .catch(function () { box.innerHTML = '<p class="muted">Could not load the curriculum.</p>'; });
+  }
+
+  function openCourse(path) {
+    var reader = el('course-reader');
+    reader.hidden = false;
+    reader.innerHTML = '<p class="muted">Opening…</p>';
+    fetch('/richard/api/curriculum/read', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path: path })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data.error) { throw new Error(data.error); }
+        reader.innerHTML = renderMarkdown(data.text);
+        reader.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      })
+      .catch(function (err) {
+        reader.innerHTML = '<p class="muted">Could not open that course: ' + escapeHtml(err.message) + '</p>';
+      });
+  }
+
   function setTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
     try { window.localStorage.setItem(THEME_KEY, theme); } catch (e) { /* session only */ }
@@ -147,6 +190,7 @@
       var q = el('lib-input').value.trim();
       if (q) { searchLibrary(q); }
     });
+    loadCurriculum();
     el('theme-toggle').addEventListener('click', function () {
       var now = document.documentElement.getAttribute('data-theme');
       setTheme(now === 'light' ? 'dark' : 'light');

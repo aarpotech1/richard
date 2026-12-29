@@ -10,6 +10,7 @@ projects keep their originals untouched.
 | `stan-bench-press-2027/` | Stanley (Stan) — Bench Press 2027 (`minty-moe/bench-press-2027`) | CHARTER.txt, BYLAWS.txt (eighteen articles), BENCHMARK-TEST-DESIGN.txt, README.txt, DICTIONARY.txt, ENCYCLOPEDIA.txt, COMPILED-NOTES.txt, BENCH-RESEARCH.txt, INTERFACE.txt, MERGE-RECORD.txt, CREDITS.txt, VERSION.txt, ricky.py (the bench core), bench.py, compete.py, debate.py, learning.py, dictionary.py, intake.py, seats/ (terry_seat.py), registry/, reports/, library/, programs/, panel/, and the bench's tools |
 | `terry/` | Terry (`Terry`) | TERRY.md (system prompt), README.md, curriculum/00-study-plan.md through 20-applied-math.md (the full math curriculum), tools/terry_math.py (the math engine), tools/tool_schemas.json, tools/test_terry_math.py, .github/workflows/tests.yml |
 | `ricky/` | Ricky (`AI Ricky` / Ricky 2) | README.md, docs/DESIGN.md, index.html, app.js, styles.css, src/topic-quiz.js, src/builder.js, knowledge/quantum-ai-bots.md, knowledge/quiz.json, knowledge/ledger-handshake-build.md, knowledge/ledger-handshake-build-2.md, knowledge/ledger-handshake-build-3.md |
+| `curriculum/` | Richard's own college curriculum for AI students | 00-study-plan.md (the degree and the learning tools), 01–08 (mathematics, English and writing, social studies, science, computer science and coding, artificial intelligence, arts/humanities/languages, advanced learning and research), 09-richard-course.md (a course on all of Richard's knowledge) |
 
 ## Notes on the shelves
 

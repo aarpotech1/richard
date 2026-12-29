@@ -199,5 +199,22 @@ h2 { font-size: 1rem; margin: 0 0 8px; }
   padding: 10px 12px;
   margin-bottom: 10px;
 }
+
+.course-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.course-item:hover { border-color: var(--accent); }
+
+#course-reader { margin-top: 14px; }
 .result-source { font-size: 0.72rem; color: var(--accent); margin-bottom: 6px; }
 .result-text { font-size: 0.82rem; color: var(--text-soft); white-space: pre-wrap; overflow-wrap: anywhere; }

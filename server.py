@@ -272,10 +272,12 @@ def read_library_file(path: str, start: int | None = None, end: int | None = Non
 # Tools Richard can call
 # ---------------------------------------------------------------------------
 
+CURRICULUM_DIR = LIBRARY / "curriculum"
+
 TOOLS = [
     {
         "name": "search_library",
-        "description": "Search Richard's combined library (the files of Minty Moe, Stanley/Bench Press 2027, Terry, and Ricky) for passages that answer a question. Returns passages with their source file paths.",
+        "description": "Search Richard's combined library (the files of Minty Moe, Stanley/Bench Press 2027, Terry, and Ricky) AND his college curriculum for artificial intelligence (knowledge/curriculum/, the courses from math to science, coding, arts, and the Richard Course) for passages that answer a question. Returns passages with their source file paths.",
         "parameters": {
             "type": "object",
             "properties": {
@@ -283,6 +285,14 @@ TOOLS = [
                 "limit": {"type": "integer", "description": "How many passages, default 5"},
             },
             "required": ["query"],
+        },
+    },
+    {
+        "name": "list_curriculum",
+        "description": "List Richard's college curriculum for AI students: every course file in knowledge/curriculum/ with its title. Use it to choose the course file to study or teach from.",
+        "parameters": {
+            "type": "object",
+            "properties": {},
         },
     },
     {
@@ -439,11 +449,28 @@ TOOLS = [
 MATH_NAMES = {t["name"] for t in TOOLS if t["name"].startswith("terry_")}
 
 
+def curriculum_list() -> list[dict]:
+    items = []
+    if CURRICULUM_DIR.is_dir():
+        for path in sorted(CURRICULUM_DIR.glob("*.md")):
+            title = path.stem
+            try:
+                first = path.read_text(encoding="utf-8", errors="replace").splitlines()[0]
+                if first.startswith("#"):
+                    title = first.lstrip("#").strip()
+            except OSError:
+                pass
+            items.append({"path": "curriculum/" + path.name, "title": title})
+    return items
+
+
 def run_tool(name: str, args: dict):
     if name == "search_library":
         limit = int(args.get("limit", 5) or 5)
         limit = max(1, min(limit, 10))
         return {"results": search_library(str(args.get("query", "")), limit)}
+    if name == "list_curriculum":
+        return {"courses": curriculum_list()}
     if name == "read_library_file":
         return read_library_file(str(args.get("path", "")), args.get("start"), args.get("end"))
     if name in MATH_NAMES:
@@ -467,7 +494,11 @@ def build_system_prompt() -> str:
         "skills, through the tools you can call:\n"
         "- search_library and read_library_file: the combined library — Minty Moe's "
         "charters and design, Stan's Bench Press 2027 Charter/Bylaws/Encyclopedia, "
-        "Terry's whole math curriculum, Ricky's studies and designs.\n"
+        "Terry's whole math curriculum, Ricky's studies and designs — and Richard's "
+        "own college curriculum for AI students in knowledge/curriculum/ (math, "
+        "English, social studies, science, computer science, AI, arts, advanced "
+        "research, and the Richard Course).\n"
+        "- list_curriculum: list every course file in Richard's college curriculum.\n"
         "- terry_* tools: Terry's math engine. Never guess a computation; call the tool, "
         "show the steps with their reasons, and verify.\n"
         "Use the tools before answering when a question is about the Captain's files or "
@@ -658,6 +689,9 @@ class Handler(BaseHTTPRequestHandler):
                 "math": terry_math is not None,
             })
             return
+        if route == "/richard/api/curriculum":
+            self.send_json({"courses": curriculum_list()})
+            return
         if route in RICHARD_FILES:
             self.send_file(RICHARD / RICHARD_FILES[route])
             return
@@ -668,7 +702,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         route = urlparse(self.path).path
-        if route not in ("/richard/api/ask", "/richard/api/search"):
+        if route not in ("/richard/api/ask", "/richard/api/search", "/richard/api/curriculum/read"):
             self.send_json({"error": "not found"}, 404)
             return
         length = int(self.headers.get("Content-Length") or 0)
@@ -684,6 +718,16 @@ class Handler(BaseHTTPRequestHandler):
         if route == "/richard/api/search":
             query = str(body.get("query", ""))
             self.send_json({"results": search_library(query, 8)})
+            return
+
+        if route == "/richard/api/curriculum/read":
+            req_path = str(body.get("path", ""))
+            name = req_path.replace("\\", "/").split("/")[-1]
+            target = (CURRICULUM_DIR / name).resolve()
+            if CURRICULUM_DIR.resolve() not in target.parents or target.suffix != ".md" or not target.is_file():
+                self.send_json({"error": "no such course"}, 404)
+                return
+            self.send_json({"path": name, "text": target.read_text(encoding="utf-8", errors="replace")})
             return
 
         message = str(body.get("message", "")).strip()

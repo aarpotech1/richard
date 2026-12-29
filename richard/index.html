@@ -43,6 +43,7 @@
     <nav class="tabs" role="tablist">
       <button class="tab is-on" data-view="ask" role="tab">Ask</button>
       <button class="tab" data-view="library" role="tab">Library</button>
+      <button class="tab" data-view="curriculum" role="tab">Curriculum</button>
     </nav>
   </header>
 
@@ -69,6 +70,13 @@
         <button type="submit">Search</button>
       </form>
       <div id="lib-results"></div>
+    </section>
+
+    <section id="view-curriculum" class="view">
+      <h2>Richard's College Curriculum for AI</h2>
+      <p class="muted">The whole college course of study, written for artificial intelligence students in the benchmark program. Tap a course to read it.</p>
+      <div id="course-list"></div>
+      <article id="course-reader" class="result" hidden></article>
     </section>
   </main>
 

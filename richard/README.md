@@ -31,7 +31,15 @@ from the files' own passages.
   Moe's charter and design, Stan's Bench Press 2027 Charter, Bylaws,
   Encyclopedia, Dictionary and benchmark design, Terry's 20-topic math
   curriculum, and Ricky's studies, quiz bank, designs and build orders.
+- **His college curriculum for AI students:** `knowledge/curriculum/` —
+  the whole college course of study written for artificial
+  intelligences in the benchmark program: mathematics, English and
+  writing, social studies, science, computer science and coding,
+  artificial intelligence, arts/humanities/languages, advanced
+  learning and research, and the Richard Course on all of his knowledge.
+  The Curriculum tab lists and opens every course.
 - **All their skills:** Terry's math engine (evaluate, solve equations
   and systems, derivatives, integrals, factoring, number theory,
   statistics, matrices, fractions, trigonometry), the library search
-  and file reader, the house's laws and the bench's rules.
+  and file reader, the course list, the house's laws and the bench's
+  rules.
