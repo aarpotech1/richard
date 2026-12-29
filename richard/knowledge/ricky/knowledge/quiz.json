@@ -1,0 +1,227 @@
+[
+  {
+    "q": "In search results, what does \"quantum AI bot\" almost always mean?",
+    "choices": [
+      "A genuine quantum-computing trading system",
+      "A retail trading bot sold under the \"Quantum AI\" name",
+      "A research program from IBM",
+      "A quantum error-correction tool"
+    ],
+    "answer": 1,
+    "explain": "Most results are consumer trading bots using \"quantum\" and \"AI\" as buzzwords, with nothing quantum or intelligent inside.",
+    "section": "1. Two different things share the name"
+  },
+  {
+    "q": "What is the typical entry deposit the \"Quantum AI\" clone platforms ask for?",
+    "choices": [
+      "About $250",
+      "About $25",
+      "About $2,500",
+      "Nothing — they are free"
+    ],
+    "answer": 0,
+    "explain": "The pitch usually starts with a small deposit of around $250, after which the dashboard shows fabricated profits.",
+    "section": "2. The consumer \"Quantum AI\" trading bot"
+  },
+  {
+    "q": "Which UK regulator lists Quantum AI as an unauthorized financial services provider?",
+    "choices": ["BaFin", "FSMA", "The FCA", "ASIC"],
+    "answer": 2,
+    "explain": "The UK's Financial Conduct Authority lists Quantum AI as an unauthorized provider; BaFin, FSMA and ASIC are Germany's, Belgium's and Australia's regulators.",
+    "section": "2. The consumer \"Quantum AI\" trading bot"
+  },
+  {
+    "q": "What happens when a customer of a \"Quantum AI\" platform tries to withdraw?",
+    "choices": [
+      "The money is sent within 24 hours",
+      "The platform asks for extra \"tax\" or \"processing fees\" to release the funds",
+      "The platform reports the withdrawal to the regulator",
+      "Trades are paused until markets settle"
+    ],
+    "answer": 1,
+    "explain": "Withdrawals stall, then extra \"release\" fees are demanded — advance-fee fraud — and some victims are steered into remote-access software and malware.",
+    "section": "2. The consumer \"Quantum AI\" trading bot"
+  },
+  {
+    "q": "Why can't today's quantum computers predict financial markets?",
+    "choices": [
+      "They are good at specific problems like simulating quantum systems, not chaotic information-rich ones like markets",
+      "They are too slow at arithmetic",
+      "They have no internet connection",
+      "Markets are already encrypted"
+    ],
+    "answer": 0,
+    "explain": "Quantum computers excel at specific problems — quantum simulation, some optimization, and eventually breaking certain cryptography — not chaotic systems such as markets.",
+    "section": "2. The consumer \"Quantum AI\" trading bot"
+  },
+  {
+    "q": "What is a qubit?",
+    "choices": [
+      "A classical bit stored on a hard drive",
+      "A quantum unit that can hold a superposition of 0 and 1 and can be entangled",
+      "A type of quantum error",
+      "A quantum programming language"
+    ],
+    "answer": 1,
+    "explain": "A qubit holds a superposition, can be entangled with other qubits, and quantum algorithms use interference to cancel wrong answers.",
+    "section": "3. The real thing: quantum computing and AI"
+  },
+  {
+    "q": "Which overlap between AI and quantum computing is already working in production?",
+    "choices": [
+      "AI predicting markets on quantum hardware",
+      "AI helping run quantum hardware — calibration, error detection and circuit design",
+      "AI proving quantum advantage",
+      "AI replacing error correction"
+    ],
+    "answer": 1,
+    "explain": "AI for quantum is the most production-ready overlap: tuning qubit calibration, detecting errors, decoding surfaces and designing circuits and pulse shapes.",
+    "section": "3. The real thing: quantum computing and AI"
+  },
+  {
+    "q": "What is the \"barren plateau\" problem in quantum machine learning?",
+    "choices": [
+      "A shortage of quantum hardware",
+      "Vanishing gradients in variational quantum circuits",
+      "A cooling failure in the cryostat",
+      "A limit on the number of qubits in a chip"
+    ],
+    "answer": 1,
+    "explain": "Variational circuits hit barren plateaus where gradients vanish, and noise kills deep circuits — one reason QML advantages are still narrow.",
+    "section": "3. The real thing: quantum computing and AI"
+  },
+  {
+    "q": "Where is genuine quantum advantage expected to arrive first?",
+    "choices": [
+      "Retail trading",
+      "Chemistry and materials simulation",
+      "Weather forecasting",
+      "Social media ranking"
+    ],
+    "answer": 1,
+    "explain": "Proven advantages so far are narrow — mainly simulating quantum systems such as chemistry and materials — plus some sampling and small crafted problems.",
+    "section": "3. The real thing: quantum computing and AI"
+  },
+  {
+    "q": "What runs inside the MQL5 \"Quantum AI Bot MT5\" Expert Advisor?",
+    "choices": [
+      "A cloud quantum processor",
+      "An ordinary technical-indicator trading robot",
+      "A superconducting qubit emulator",
+      "A post-quantum cryptography engine"
+    ],
+    "answer": 1,
+    "explain": "It is an ordinary technical-indicator trading robot marketed as \"AI-powered\" — nothing runs on quantum hardware.",
+    "section": "4. The small \"quantum AI\" products"
+  },
+  {
+    "q": "Which open-source toolkit is focused on quantum machine learning?",
+    "choices": ["PennyLane", "TensorFlow Lite", "OpenSSL", "NumPy"],
+    "answer": 0,
+    "explain": "PennyLane (Xanadu) is the QML-focused toolkit, alongside Qiskit (IBM) and Cirq (Google) for gate-based quantum programming.",
+    "section": "3. The real thing: quantum computing and AI"
+  },
+  {
+    "q": "Which question best exposes a \"quantum AI\" claim as marketing?",
+    "choices": [
+      "How much does it cost?",
+      "What does the quantum part do, on what hardware, against what classical baseline?",
+      "Who is the CEO?",
+      "Is there a mobile app?"
+    ],
+    "answer": 1,
+    "explain": "If the claim cannot name what the quantum part does, on what hardware, and how it beats a classical baseline, it is marketing.",
+    "section": "5. What Ricky 2 concluded"
+  },
+  {
+    "q": "How does Ricky 2 find the passage that answers a question?",
+    "choices": [
+      "It sends the question to an online model",
+      "Keyword scoring over his studied notes, with stems matched and rare words weighted higher",
+      "A hash table of every question ever asked",
+      "A neural network trained on the quiz bank"
+    ],
+    "answer": 1,
+    "explain": "Each study section and taught paragraph is scored by the query's word stems, weighted so rare words count more, with a title bonus.",
+    "section": "5. Knowledge and answering"
+  },
+  {
+    "q": "What does Ricky 2 do when his notes do not cover a question?",
+    "choices": [
+      "Guesses from the closest passage",
+      "Says he found nothing in his notes and points to the Teach tab",
+      "Asks the Captain to type it again",
+      "Searches the web"
+    ],
+    "answer": 1,
+    "explain": "Entries that match fewer than half the query's stems are ignored, so off-topic questions get the honest fallback.",
+    "section": "5. Knowledge and answering"
+  },
+  {
+    "q": "Which local storage key holds the topics taught from the Teach tab?",
+    "choices": ["ricky2.progress", "ricky2.theme", "ricky2.topics", "ricky2.studies"],
+    "answer": 2,
+    "explain": "Taught topics are saved as a JSON array under ricky2.topics; progress and theme have their own keys.",
+    "section": "6. Teaching and storage"
+  },
+  {
+    "q": "How is a generated quiz question built from a taught paragraph?",
+    "choices": [
+      "The paragraph is deleted after reading",
+      "A distinctive term is blanked out of a sentence and three distractors come from the studied vocabulary",
+      "The paragraph is translated and translated back",
+      "The title is removed and the rest is copied"
+    ],
+    "answer": 1,
+    "explain": "The generator picks the longest distinctive term (not from the title), blanks it out, and draws three distractors from the wider studied vocabulary.",
+    "section": "7. Quiz design"
+  },
+  {
+    "q": "How is quiz mastery computed for the progress panel?",
+    "choices": [
+      "Right answers over questions asked, per section or topic",
+      "Number of quizzes started",
+      "Days since the last quiz",
+      "Words read divided by words answered"
+    ],
+    "answer": 0,
+    "explain": "Each answered question records a right or wrong result for its section or topic, and mastery is correct divided by answered.",
+    "section": "8. Progress"
+  },
+  {
+    "q": "Which browser APIs does Ricky 2 use for spoken questions and read-aloud answers?",
+    "choices": [
+      "WebRTC and Web Audio",
+      "SpeechRecognition and speechSynthesis",
+      "MediaRecorder and IndexedDB",
+      "AudioWorklet and Fetch"
+    ],
+    "answer": 1,
+    "explain": "SpeechRecognition turns speech into the question; speechSynthesis reads answers back to spoken questions.",
+    "section": "9. Voice"
+  },
+  {
+    "q": "What must an AI Ricky backup file contain to be restorable?",
+    "choices": [
+      "A screenshot of the progress panel",
+      "A fenced JSON block holding the taught topics and progress",
+      "Only the study documents",
+      "A list of quiz questions"
+    ],
+    "answer": 1,
+    "explain": "The Markdown file carries a readable summary plus a fenced json block with topics and progress, which import reads back.",
+    "section": "11. Backup and restore"
+  },
+  {
+    "q": "How is the light theme applied to the whole app?",
+    "choices": [
+      "Every element's colour is rewritten by script",
+      "CSS custom properties switched by a data-theme attribute on the html element",
+      "A separate light.css file is swapped in",
+      "The page is inverted with a CSS filter"
+    ],
+    "answer": 1,
+    "explain": "The palette lives in CSS variables on :root with an override block for html[data-theme=\"light\"]; the header button flips the attribute.",
+    "section": "10. Themes"
+  }
+]

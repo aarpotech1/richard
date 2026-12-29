@@ -1,0 +1,148 @@
+{
+  "tools": [
+    {
+      "name": "terry_eval",
+      "description": "Evaluate a math expression safely. Supports + - * / ^, parentheses, implicit multiplication (2x), and functions sin, cos, tan, asin, acos, atan, sinh, cosh, tanh, sqrt, abs, exp, ln, log, log10, floor, ceil, round, min, max, factorial, degrees, radians, gcd, isqrt. Constants pi, e, tau, i.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "expression": { "type": "string", "description": "Expression, e.g. '2*x^2 + 3*x' at x = 4" },
+          "variables": { "type": "object", "description": "Optional map of variable values, e.g. {\"x\": 4}" }
+        },
+        "required": ["expression"]
+      }
+    },
+    {
+      "name": "terry_solve_equation",
+      "description": "Solve a polynomial equation in one variable. Returns exact-ish real roots and, when present, complex roots. Handles linear, quadratic, cubic and higher polynomials.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "equation": { "type": "string", "description": "Equation with an equals sign, e.g. 'x^2 - 5*x + 6 = 0'" },
+          "variable": { "type": "string", "description": "Variable name, default 'x'" }
+        },
+        "required": ["equation"]
+      }
+    },
+    {
+      "name": "terry_solve_system",
+      "description": "Solve a system of linear equations. Give each equation as a string and list the variable names.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "equations": { "type": "array", "items": { "type": "string" }, "description": "Equation strings, e.g. ['x + y = 10', '2*x - y = 2']" },
+          "variables": { "type": "array", "items": { "type": "string" }, "description": "Variable names in order, e.g. ['x', 'y']" }
+        },
+        "required": ["equations", "variables"]
+      }
+    },
+    {
+      "name": "terry_derivative",
+      "description": "Differentiate a polynomial exactly, or any expression numerically at a point. Use exact for polynomials, numeric_derivative for trig, exp, log, and other functions.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "expression": { "type": "string" },
+          "variable": { "type": "string", "default": "x" },
+          "at": { "type": "number", "description": "If given, evaluate the derivative numerically at this point" }
+        },
+        "required": ["expression"]
+      }
+    },
+    {
+      "name": "terry_integrate",
+      "description": "Antiderivative of a polynomial (exact), or a definite integral of any expression between two limits computed by Simpson's rule.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "expression": { "type": "string" },
+          "variable": { "type": "string", "default": "x" },
+          "lower": { "type": "number" },
+          "upper": { "type": "number" }
+        },
+        "required": ["expression"]
+      }
+    },
+    {
+      "name": "terry_factor_polynomial",
+      "description": "Factor a polynomial with rational coefficients: extracts GCF, x powers, and all rational roots.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "expression": { "type": "string", "description": "e.g. '2*x^2 + 7*x + 3'" },
+          "variable": { "type": "string", "default": "x" }
+        },
+        "required": ["expression"]
+      }
+    },
+    {
+      "name": "terry_number_theory",
+      "description": "Number theory tools: prime factorization, primality test, primes up to n, gcd, lcm, modular exponentiation, combinations, permutations.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": ["factorize", "is_prime", "primes_up_to", "gcd", "lcm", "mod_pow", "combinations", "permutations"]
+          },
+          "a": { "type": "integer" },
+          "b": { "type": "integer" },
+          "modulus": { "type": "integer" }
+        },
+        "required": ["operation", "a"]
+      }
+    },
+    {
+      "name": "terry_statistics",
+      "description": "Descriptive statistics for a list of numbers: mean, median, mode, min, max, range, sample and population variance and standard deviation, sum.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "values": { "type": "array", "items": { "type": "number" } }
+        },
+        "required": ["values"]
+      }
+    },
+    {
+      "name": "terry_matrix",
+      "description": "Matrix tools: determinant, inverse, product, transpose, eigenvalues (2x2), and solving a linear system.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": ["determinant", "inverse", "multiply", "transpose", "eigenvalues_2x2"]
+          },
+          "matrix": { "type": "array", "items": { "type": "array", "items": { "type": "number" } } },
+          "other": { "type": "array", "items": { "type": "array", "items": { "type": "number" } }, "description": "Second matrix for multiply" }
+        },
+        "required": ["operation", "matrix"]
+      }
+    },
+    {
+      "name": "terry_fraction",
+      "description": "Exact fraction arithmetic: add, subtract, multiply, divide two fractions given as strings like '1/3'.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "operation": { "type": "string", "enum": ["+", "-", "*", "/"] },
+          "a": { "type": "string" },
+          "b": { "type": "string" }
+        },
+        "required": ["operation", "a", "b"]
+      }
+    },
+    {
+      "name": "terry_trig",
+      "description": "Trigonometry helper: sin, cos, tan of an angle in degrees, and degree/radian conversion.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "operation": { "type": "string", "enum": ["trig_at_degrees", "deg_to_rad", "rad_to_deg"] },
+          "value": { "type": "number" }
+        },
+        "required": ["operation", "value"]
+      }
+    }
+  ]
+}

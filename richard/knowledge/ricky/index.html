@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ricky 2</title>
+  <meta name="theme-color" content="#070b14">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="toprow">
+      <div class="brand">
+        <div class="core" aria-hidden="true"><span></span></div>
+        <div>
+          <h1>RICKY 2</h1>
+          <p class="sub" id="status">Study ready</p>
+        </div>
+      </div>
+      <button class="theme-btn" id="theme-toggle" type="button" aria-label="Switch theme" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="8"></circle>
+          <path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" stroke="none"></path>
+        </svg>
+      </button>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab is-on" data-view="study" role="tab">Study</button>
+      <button class="tab" data-view="ask" role="tab">Ask</button>
+      <button class="tab" data-view="log" role="tab">Log</button>
+      <button class="tab" data-view="teach" role="tab">Teach</button>
+      <button class="tab" data-view="quiz" role="tab">Quiz</button>
+      <button class="tab" data-view="build" role="tab">Build</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="view-study" class="view is-on">
+      <div class="study-head">
+        <div>
+          <h2 id="doc-title">What Ricky 2 has studied</h2>
+          <p class="muted" id="doc-meta"></p>
+        </div>
+      </div>
+      <div id="doc" class="doc"></div>
+    </section>
+
+    <section id="view-ask" class="view">
+      <div class="chat" id="chat">
+        <div class="msg bot">
+          <div class="who">RICKY 2</div>
+          <div class="body">I studied quantum AI bots and my own design. Ask me anything about either, or about anything the Captain has taught me.</div>
+        </div>
+      </div>
+      <p class="voice-hint" id="voice-hint" aria-live="polite"></p>
+      <form class="askbar" id="ask-form">
+        <button type="button" class="mic" id="ask-mic" aria-label="Speak your question" title="Speak your question">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="3" width="6" height="11" rx="3"></rect>
+            <path d="M5 11a7 7 0 0 0 14 0"></path>
+            <path d="M12 18v3"></path>
+          </svg>
+        </button>
+        <input id="ask-input" type="text" autocomplete="off" placeholder="Ask Ricky 2…" aria-label="Ask Ricky 2">
+        <button type="submit">Send</button>
+      </form>
+    </section>
+
+    <section id="view-log" class="view">
+      <h2>Study log</h2>
+      <ul class="log" id="log"></ul>
+      <p class="muted">Ricky 2 reads the app's own study files. Nothing is sent off this device.</p>
+
+      <h2 class="section-gap">Progress</h2>
+      <div class="progress" id="progress-list"></div>
+
+      <h2 class="section-gap">Backup</h2>
+      <p class="muted">Save everything Ricky 2 has been taught and the quiz results as one Markdown file, and restore it on another device.</p>
+      <div class="quiz-actions">
+        <button class="btn" id="backup-export" type="button">Export backup</button>
+        <button class="btn ghost" id="backup-import-btn" type="button">Import backup</button>
+      </div>
+      <input id="backup-import" type="file" accept=".md,.txt,.json,text/markdown,application/json" hidden>
+      <p class="muted" id="backup-status"></p>
+    </section>
+
+    <section id="view-teach" class="view">
+      <h2>Teach Ricky 2</h2>
+      <p class="muted">Give a topic a title and paste the material. Ricky 2 studies it on this device and answers from it alongside his other notes.</p>
+      <form class="teach" id="teach-form">
+        <label for="teach-title">Topic title</label>
+        <input id="teach-title" type="text" autocomplete="off" placeholder="e.g. The design of Ricky 2" maxlength="120">
+        <label for="teach-text">Material</label>
+        <textarea id="teach-text" rows="10" placeholder="Paste the text Ricky 2 should study…"></textarea>
+        <button type="submit">Teach Ricky 2</button>
+        <p class="muted" id="teach-status"></p>
+      </form>
+    </section>
+
+    <section id="view-quiz" class="view">
+      <div class="quiz-head">
+        <div>
+          <h2>Quiz</h2>
+          <p class="muted" id="quiz-sub">Multiple choice from the studies and taught topics</p>
+        </div>
+        <div class="score-pill" id="quiz-score">0 / 0</div>
+      </div>
+      <div id="quiz-body"></div>
+    </section>
+
+    <section id="view-build" class="view">
+      <h2>Build</h2>
+      <p class="muted">Ricky 2 builds a project from a build order he has studied: every file is taken out, checked and counted. He has no model and no network — what he builds comes from his studies, on this device.</p>
+      <div class="teach">
+        <label for="build-source">Build order</label>
+        <select id="build-source"></select>
+        <button type="button" id="build-run">Build it</button>
+      </div>
+      <p class="muted" id="build-status"></p>
+      <div id="build-out"></div>
+    </section>
+  </main>
+
+  <script src="src/topic-quiz.js"></script>
+  <script src="src/builder.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
