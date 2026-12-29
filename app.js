@@ -14,6 +14,7 @@
   var sections = [];
   var topics = [];
   var entries = [];
+  var docFreq = {};
   var quizBank = null;
   var progress = {};
   var quiz = { questions: [], index: 0, score: 0, answered: 0, active: false, chosen: null };
@@ -223,6 +224,17 @@
         entries.push({ title: t.title, body: p, source: t.title + ' (taught)', base: false });
       });
     });
+
+    var df = {};
+    entries.forEach(function (entry) {
+      entry.bodyCounts = stemCounts(entry.body);
+      entry.titleCounts = stemCounts(entry.title);
+      var keys = {};
+      Object.keys(entry.bodyCounts).forEach(function (k) { keys[k] = true; });
+      Object.keys(entry.titleCounts).forEach(function (k) { keys[k] = true; });
+      Object.keys(keys).forEach(function (k) { df[k] = (df[k] || 0) + 1; });
+    });
+    docFreq = df;
   }
 
   // ---- Quiz progress ----
@@ -428,35 +440,111 @@
 
   // ---- Answering ----
 
+  var STOP_SET = null;
   var STOP = ('the a an and or of to in on for is are was were be been being it its this that these those with from by as at about into can could do does did you your i me my we our what which who whom how why when where not no yes if then than so such but also just very more most some any all each other there here their them they he she his her have has had will would should may might must too own same only over under again further once'.split(' '));
 
-  function terms(text) {
-    return String(text).toLowerCase().replace(/[^a-z0-9\s-]/g, ' ').split(/\s+/).filter(function (w) {
-      return w.length > 2 && STOP.indexOf(w) === -1;
-    });
+  // Light suffix stripping so "regulates", "regulatory" and "regulation" meet
+  // at the same root. Deliberately simple: it only has to be consistent.
+  function stem(word) {
+    var w = String(word).toLowerCase();
+    if (w.length <= 3) { return w; }
+    if (/sses$/.test(w)) { return w.slice(0, -2); }
+    if (/ies$/.test(w)) { return w.slice(0, -3) + 'y'; }
+    if (/s$/.test(w) && !/ss$/.test(w)) { w = w.slice(0, -1); }
+    if (/ing$/.test(w) && w.length > 5) { w = w.slice(0, -3); }
+    else if (/ed$/.test(w) && w.length > 4) { w = w.slice(0, -2); }
+    else if (/ly$/.test(w) && w.length > 5) { w = w.slice(0, -2); }
+    else if (/ator$/.test(w) && w.length > 6) { w = w.slice(0, -2); }
+    else if (/(ory|ery)$/.test(w) && w.length > 6) { w = w.slice(0, -3); }
+    else if (/ion$/.test(w) && w.length > 5) { w = w.slice(0, -3); }
+    else if (/(or|er)$/.test(w) && w.length > 5) { w = w.slice(0, -2); }
+    if (/e$/.test(w) && w.length > 4) { w = w.slice(0, -1); }
+    return w;
   }
 
+  function stopSet() {
+    if (!STOP_SET) {
+      STOP_SET = {};
+      STOP.forEach(function (w) { STOP_SET[w] = true; });
+    }
+    return STOP_SET;
+  }
+
+  function wordsOf(text) {
+    return String(text).toLowerCase().replace(/[^a-z0-9\s-]/g, ' ').split(/\s+/)
+      .map(function (w) { return w.replace(/^-+|-+$/g, ''); })
+      .filter(function (w) {
+        return w.length > 2 && !stopSet()[w];
+      });
+  }
+
+  function stemsOf(text) {
+    var seen = {};
+    var out = [];
+    wordsOf(text).forEach(function (w) {
+      var s = stem(w);
+      if (s.length < 3 || seen[s]) { return; }
+      seen[s] = true;
+      out.push(s);
+    });
+    return out;
+  }
+
+  function stemCounts(text) {
+    var counts = {};
+    wordsOf(text).forEach(function (w) {
+      var s = stem(w);
+      if (s.length < 3) { return; }
+      counts[s] = (counts[s] || 0) + 1;
+    });
+    return counts;
+  }
+
+  // Score every entry by the query's stems, weighting rare stems higher so a
+  // common title word cannot drown out the word that carries the question.
+  // Entries that match fewer than half the query's stems are ignored, which is
+  // what sends off-topic questions to the honest fallback.
   function findBest(question) {
-    var q = terms(question);
-    if (!q.length) { return null; }
+    var qStems = stemsOf(question);
+    if (!qStems.length || !entries.length) { return null; }
+    var total = entries.length;
+    var weights = {};
+    qStems.forEach(function (s) {
+      weights[s] = Math.log(1 + total / (1 + (docFreq[s] || 0)));
+    });
+    var need = Math.max(1, Math.ceil(qStems.length * 0.5));
     var best = null;
     entries.forEach(function (entry) {
-      var text = (entry.title + ' ' + entry.body).toLowerCase();
+      var matched = 0;
       var score = 0;
-      q.forEach(function (t) {
-        var hits = text.split(t).length - 1;
-        score += hits;
-        if (entry.title.toLowerCase().indexOf(t) !== -1) { score += 4; }
+      qStems.forEach(function (s) {
+        var inBody = entry.bodyCounts[s] || 0;
+        var inTitle = entry.titleCounts[s] || 0;
+        if (inBody || inTitle) { matched += 1; }
+        if (inBody) { score += weights[s] * Math.min(inBody, 3); }
+        if (inTitle) { score += weights[s] * 2; }
       });
-      if (!best || score > best.score) { best = { entry: entry, score: score }; }
+      if (matched < need) { return; }
+      if (!best || score > best.score) { best = { entry: entry, score: score, stems: qStems }; }
     });
-    return best && best.score > 0 ? best : null;
+    return best;
   }
 
-  function excerpt(entry) {
+  // Show the paragraph of the section that actually matched, so a question
+  // about one part of a long section does not dump the whole thing.
+  function excerpt(entry, stems) {
     if (!entry.base) { return entry.body; }
-    var lines = entry.body.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
-    return lines.slice(0, 8).join('\n\n');
+    var paras = entry.body.split(/\n\s*\n/).map(function (p) { return p.trim(); }).filter(Boolean);
+    if (paras.length <= 1) { return entry.body; }
+    var bestPara = paras[0];
+    var bestScore = 0;
+    paras.forEach(function (p) {
+      var counts = stemCounts(p);
+      var score = 0;
+      (stems || []).forEach(function (s) { score += counts[s] || 0; });
+      if (score > bestScore) { bestScore = score; bestPara = p; }
+    });
+    return bestPara;
   }
 
   function answer(question) {
@@ -482,7 +570,7 @@
         source: null
       };
     }
-    return { html: renderMarkdown(excerpt(best.entry)), source: best.entry.source };
+    return { html: renderMarkdown(excerpt(best.entry, best.stems)), source: best.entry.source };
   }
 
   function pushMessage(role, html, source) {
@@ -674,16 +762,36 @@
       .catch(function () { quizBank = []; });
   }
 
+  // Words from everything studied, used as distractors for generated questions.
+  function vocabulary() {
+    var seen = {};
+    var out = [];
+    entries.forEach(function (entry) {
+      (entry.title + ' ' + entry.body).replace(/[^A-Za-z'\s-]+/g, ' ').split(/\s+/).forEach(function (w) {
+        var word = w.replace(/^-+|-+$/g, '');
+        var low = word.toLowerCase();
+        if (word.length < 5 || !/^[A-Za-z][A-Za-z'-]*$/.test(word) || stopSet()[low] || seen[low]) { return; }
+        seen[low] = true;
+        out.push(word);
+      });
+    });
+    return out;
+  }
+
   function questionPool() {
     var items = quizBank ? quizBank.slice() : [];
     if (window.RickyTopicQuiz) {
-      items = items.concat(window.RickyTopicQuiz.buildQuestions(topics));
+      items = items.concat(window.RickyTopicQuiz.buildQuestions(topics, vocabulary()));
     }
     return items;
   }
 
   function updateScore() {
-    el('quiz-score').textContent = quiz.score + ' / ' + quiz.answered;
+    if (!quiz.active) {
+      el('quiz-score').textContent = '—';
+      return;
+    }
+    el('quiz-score').textContent = quiz.score + ' / ' + quiz.questions.length;
   }
 
   function startQuiz() {
@@ -857,6 +965,8 @@
   // ---- Views ----
 
   function switchView(name) {
+    var active = document.activeElement;
+    if (active && active.classList && active.classList.contains('tab')) { active.blur(); }
     Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (t) {
       t.classList.toggle('is-on', t.getAttribute('data-view') === name);
     });
@@ -902,8 +1012,12 @@
     loadTopics();
     loadProgress();
     renderProgress();
+    updateScore();
     renderQuiz();
     loadQuiz().then(renderQuiz);
+
+    el('doc').innerHTML = '<p class="muted">Loading studies…</p>';
+    el('doc-meta').textContent = 'Reading the study files…';
 
     Promise.all(DOCS.map(function (doc) {
       return loadStudy(doc.path).catch(function () { return null; });

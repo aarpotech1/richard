@@ -58,9 +58,11 @@ Multiple choice from two sources: the hand-written question bank in `knowledge/q
 
 Each study document is split into sections at its `##` headings; taught topics are split into paragraphs. Together they form a flat search index of entries, each with a title, a body and a source label.
 
-A question is reduced to lower-case content words with common stop words removed. Every entry is scored by how many of those words it contains, with a bonus when a word appears in the entry's title. The best-scoring entry wins if its score is above zero; the answer is the first lines of that entry (or the whole paragraph for a taught topic), rendered as safe Markdown with the source named.
+A question is reduced to content words with stop words removed, then to roots by a light suffix trimmer, so "regulates", "regulatory" and "regulation" all meet at the same stem. Each entry is indexed by its stem counts (body and title separately) and a document frequency is kept per stem.
 
-This is keyword retrieval over the notes — no model, no network — so he is fast and predictable, and his limits are clear: he finds the passage that matches the words asked, he does not reason beyond the notes.
+Scoring weights every query stem by how rare it is across the entries, so a word that appears everywhere — a title word like "quantum" — cannot drown out the one word that carries the question. Body hits add their weight (capped at three occurrences), title hits add double. An entry has to match at least half of the query's stems to be considered at all; if none does, Ricky 2 says his notes do not cover the question and points to the Teach tab instead of forcing a wrong answer. Among qualifying entries the highest score wins, and the answer is the paragraph of that entry with the most query overlap, rendered as safe Markdown with the source named.
+
+This is stemmed keyword retrieval over the notes — no model, no network — so he is fast and predictable, and his limits are clear: he finds the passage that matches the words asked, he does not reason beyond the notes.
 
 ## 6. Teaching and storage
 
@@ -70,10 +72,10 @@ A taught topic is `{ title, paragraphs, addedAt }`, kept in `ricky2.topics` as a
 
 A question is `{ q, choices, answer, explain, section }` with `answer` indexing the right choice; the app shuffles the choices while keeping track of which one is correct.
 
-- **The bank** (`knowledge/quiz.json`) holds questions written against the quantum AI bots study, each with four choices, the right answer and an explanation.
-- **Generated questions** (`src/topic-quiz.js`) come from taught topics: for each paragraph it picks the longest distinctive term, blanks it out of the sentence that contains it and asks for the missing word, with three same-sized distractors taken from the other studied material. Each topic yields at most three generated questions and the whole quiz is capped at twelve generated ones.
+- **The bank** (`knowledge/quiz.json`) holds hand-written questions for both studies — the quantum AI bots notes and this design — each with four choices, the right answer and an explanation.
+- **Generated questions** (`src/topic-quiz.js`) come from taught topics: for each paragraph it finds the sentence and longest distinctive term that is not a word from the topic title, blanks the term out of that sentence, and offers three distractors taken from the wider studied vocabulary (the other studies included) in preference to words that already appear in the sentence and of a similar length. Each topic yields at most three generated questions and the whole quiz is capped at twelve generated ones.
 
-Every answered question is recorded against its section or topic name in `ricky2.progress` as `{ answered, correct }`, which feeds the mastery panel on the Log tab.
+The score pill shows right answers out of the questions in this run (a dash before the quiz starts). Every answered question is recorded against its section or topic name in `ricky2.progress` as `{ answered, correct }`, which feeds the mastery panel on the Log tab.
 
 ## 8. Progress
 

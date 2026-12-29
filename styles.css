@@ -145,6 +145,8 @@ h2 { margin: 0 0 10px; font-size: 20px; line-height: 1.25; letter-spacing: 0.01e
   border-color: transparent;
   background: linear-gradient(135deg, var(--cyan), var(--violet));
 }
+.tab:focus { outline: none; }
+.tab:focus-visible { outline: 2px solid var(--cyan); outline-offset: 1px; }
 
 main { flex: 1; overflow: hidden; display: flex; }
 
@@ -191,7 +193,7 @@ main { flex: 1; overflow: hidden; display: flex; }
   padding: 1px 6px;
   font-size: 13px;
 }
-.doc table { width: 100%; border-collapse: collapse; margin: 0 0 14px; font-size: 13.5px; }
+.doc table { width: 100%; border-collapse: collapse; margin: 0 0 14px; font-size: 13.5px; table-layout: fixed; }
 .doc th, .doc td {
   border: 1px solid var(--line);
   padding: 7px 9px;
@@ -199,7 +201,10 @@ main { flex: 1; overflow: hidden; display: flex; }
   vertical-align: top;
   color: var(--text-soft);
   line-height: 1.45;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
+.doc th:first-child, .doc td:first-child { width: 38%; }
 .doc th { background: var(--panel-2); color: var(--text); }
 
 /* Ask */
@@ -417,7 +422,13 @@ main { flex: 1; overflow: hidden; display: flex; }
 .choice:disabled { opacity: 1; }
 .choice.is-right { border-color: var(--ok); background: var(--ok-bg); color: var(--ok-soft); }
 .choice.is-wrong { border-color: var(--bad); background: var(--bad-bg); color: var(--bad-text); }
-.choice.is-dim { opacity: 0.5; }
+.choice.is-dim { opacity: 0.55; }
+html[data-theme="light"] .choice.is-dim {
+  opacity: 1;
+  color: var(--muted);
+  background: var(--panel);
+  border-color: var(--line);
+}
 
 .explain {
   margin-top: 14px;

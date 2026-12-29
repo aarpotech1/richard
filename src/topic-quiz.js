@@ -1,15 +1,15 @@
 // Builds multiple-choice questions from topics taught through the Teach tab.
-// Pattern: pick the longest distinctive term in a paragraph, blank it out of the
-// sentence that holds it, and offer three same-sized distractors from the other
-// studied material.
+// Pattern: pick a sentence that holds a distinctive term (not a word from the
+// topic title), blank that term out, and offer three distractors of the same
+// kind drawn from the wider studied vocabulary rather than from the sentence.
 (function () {
   'use strict';
 
   var STOP = {};
   ('the a an and or of to in on for is are was were be been being it its this that those with from by as at about into can could do does did you your ' +
    'what which who how why when where not no yes if then than so such but also just very more most some any all each other there here their them they he she ' +
-   'his her have has had will would should may might must too own same only over under again further once such being between both each few many such through ' +
-   'into during before after above below up down out off again because while until against among within without upon across behind beyond does doing done').split(/\s+/)
+   'his her have has had will would should may might must too own same only over under again further once between both each few many through during before ' +
+   'after above below up down out off because while until against among within without upon across behind beyond does doing done').split(/\s+/)
     .forEach(function (w) { STOP[w] = true; });
 
   var MAX_PER_TOPIC = 3;
@@ -19,38 +19,32 @@
     return String(text).replace(/\s+/g, ' ').match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [String(text)];
   }
 
-  function termsOf(text) {
-    var seen = {};
+  function wordsOf(text) {
     return String(text)
       .replace(/[^A-Za-z0-9'\s-]+/g, ' ')
       .split(/\s+/)
       .map(function (w) { return w.replace(/^[-']+|[-']+$/g, ''); })
-      .filter(function (w) {
-        var low = w.toLowerCase();
-        if (w.length < 5 || STOP[low] || seen[low]) { return false; }
-        if (!/^[A-Za-z][A-Za-z'-]*$/.test(w)) { return false; }
-        seen[low] = true;
-        return true;
-      });
+      .filter(function (w) { return w && /^[A-Za-z][A-Za-z'-]*$/.test(w); });
+  }
+
+  function distinctTerms(text) {
+    var seen = {};
+    return wordsOf(text).filter(function (w) {
+      var low = w.toLowerCase();
+      if (w.length < 5 || STOP[low] || seen[low]) { return false; }
+      seen[low] = true;
+      return true;
+    });
+  }
+
+  function lowerSet(words) {
+    var set = {};
+    (words || []).forEach(function (w) { set[String(w).toLowerCase()] = true; });
+    return set;
   }
 
   function escapeRegExp(s) {
     return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  }
-
-  function pickSentence(paragraph, answer) {
-    var sentences = sentencesOf(paragraph);
-    var hits = sentences.filter(function (s) {
-      return s.toLowerCase().indexOf(answer.toLowerCase()) !== -1;
-    });
-    var pool = hits.length ? hits : sentences;
-    var best = null;
-    pool.forEach(function (s) {
-      var len = s.trim().length;
-      if (len < 30 || len > 220) { return; }
-      if (!best || len < best.length) { best = s.trim(); }
-    });
-    return best || (pool.length ? pool[0].trim() : null);
   }
 
   function shuffle(arr) {
@@ -64,61 +58,85 @@
     return a;
   }
 
-  function pickDistractors(answer, pool) {
-    var answerLow = answer.toLowerCase();
-    var candidates = pool.filter(function (w) {
-      return w.toLowerCase() !== answerLow && Math.abs(w.length - answer.length) <= 6;
+  // Pick the sentence/term pair with the longest distinctive term that is not
+  // part of the topic title (the title is printed in the question itself).
+  function pickPair(topic, paragraph) {
+    var titleTerms = lowerSet(wordsOf(topic.title));
+    var sentences = sentencesOf(paragraph).map(function (s) { return s.trim(); }).filter(function (s) {
+      var len = s.length;
+      return len >= 30 && len <= 220;
     });
-    var picked = [];
+    var pair = null;
+    sentences.forEach(function (sentence) {
+      distinctTerms(sentence).forEach(function (term) {
+        if (titleTerms[term.toLowerCase()]) { return; }
+        if (!pair || term.length > pair.term.length) { pair = { sentence: sentence, term: term }; }
+      });
+    });
+    return pair;
+  }
+
+  function pickDistractors(answer, vocab, sentenceWords) {
+    var answerLow = answer.toLowerCase();
     var seen = {};
     seen[answerLow] = true;
-    shuffle(candidates).forEach(function (w) {
-      if (picked.length >= 3) { return; }
-      var low = w.toLowerCase();
-      if (seen[low]) { return; }
-      seen[low] = true;
-      picked.push(w);
-    });
-    if (picked.length < 3) {
-      shuffle(pool).forEach(function (w) {
+    var picked = [];
+
+    function take(list, checkSentence, maxGap) {
+      shuffle(list).forEach(function (w) {
         if (picked.length >= 3) { return; }
         var low = w.toLowerCase();
         if (seen[low]) { return; }
+        if (checkSentence && sentenceWords[low]) { return; }
+        if (maxGap !== null && Math.abs(w.length - answer.length) > maxGap) { return; }
         seen[low] = true;
         picked.push(w);
       });
     }
+
+    take(vocab, true, 4);
+    if (picked.length < 3) { take(vocab, true, null); }
+    if (picked.length < 3) { take(vocab, false, null); }
     return picked;
   }
 
-  function makeQuestion(topic, paragraph, termPool) {
+  function makeQuestion(topic, paragraph, vocab) {
     if (!paragraph || paragraph.length < 40) { return null; }
-    var terms = termsOf(paragraph);
-    if (!terms.length) { return null; }
-    var answer = terms.slice().sort(function (a, b) { return b.length - a.length; })[0];
-    var sentence = pickSentence(paragraph, answer);
-    if (!sentence) { return null; }
-    var blanked = sentence.replace(new RegExp(escapeRegExp(answer), 'i'), '____');
+    var pair = pickPair(topic, paragraph);
+    if (!pair) { return null; }
+    var blanked = pair.sentence.replace(new RegExp(escapeRegExp(pair.term), 'i'), '____');
     if (blanked.indexOf('____') === -1) { return null; }
-    var distractors = pickDistractors(answer, termPool);
+
+    var sentenceWords = lowerSet(wordsOf(pair.sentence));
+    var distractors = pickDistractors(pair.term, vocab, sentenceWords);
     if (distractors.length < 3) { return null; }
+
     return {
       q: 'From "' + topic.title + '": ' + blanked,
-      choices: [answer].concat(distractors),
+      choices: [pair.term].concat(distractors),
       answer: 0,
-      explain: 'The notes say: "' + sentence + '"',
+      explain: 'The notes say: "' + pair.sentence + '"',
       section: topic.title,
       generated: true
     };
   }
 
-  function buildQuestions(topics) {
+  function buildQuestions(topics, extraVocab) {
     if (!Array.isArray(topics) || !topics.length) { return []; }
-    var termPool = [];
-    topics.forEach(function (topic) {
-      (topic.paragraphs || []).forEach(function (p) {
-        termPool = termPool.concat(termsOf(p));
+
+    var pool = [];
+    var seen = {};
+    function addWords(words) {
+      words.forEach(function (w) {
+        var low = w.toLowerCase();
+        if (seen[low] || w.length < 5 || STOP[low]) { return; }
+        seen[low] = true;
+        pool.push(w);
       });
+    }
+    if (Array.isArray(extraVocab)) { addWords(extraVocab); }
+    topics.forEach(function (topic) {
+      (topic.paragraphs || []).forEach(function (p) { addWords(distinctTerms(p)); });
     });
 
     var made = [];
@@ -126,7 +144,7 @@
       var count = 0;
       (topic.paragraphs || []).forEach(function (paragraph) {
         if (count >= MAX_PER_TOPIC || made.length >= MAX_TOTAL) { return; }
-        var q = makeQuestion(topic, paragraph, termPool);
+        var q = makeQuestion(topic, paragraph, pool);
         if (q) {
           made.push(q);
           count++;
