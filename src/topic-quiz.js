@@ -154,6 +154,6 @@
     return made;
   }
 
-  window.SteveTopicQuiz = { buildQuestions: buildQuestions };
-  window.RickyTopicQuiz = window.SteveTopicQuiz;
+  window.RickyTopicQuiz = { buildQuestions: buildQuestions };
+  if (!window.PogoTopicQuiz) { window.PogoTopicQuiz = window.RickyTopicQuiz; }
 })();

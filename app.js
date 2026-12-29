@@ -6,15 +6,15 @@
     { path: 'docs/DESIGN.md' }
   ];
   var QUIZ_SOURCE = 'knowledge/quiz.json';
-  var TOPIC_KEY = 'steve.topics';
-  var PROGRESS_KEY = 'steve.progress';
-  var THEME_KEY = 'steve.theme';
+  var TOPIC_KEY = 'ricky2.topics';
+  var PROGRESS_KEY = 'ricky2.progress';
+  var THEME_KEY = 'ricky2.theme';
+  var STEVE_TOPIC_KEY = 'steve.topics';
+  var STEVE_PROGRESS_KEY = 'steve.progress';
+  var STEVE_THEME_KEY = 'steve.theme';
   var POGO_TOPIC_KEY = 'pogo.topics';
   var POGO_PROGRESS_KEY = 'pogo.progress';
   var POGO_THEME_KEY = 'pogo.theme';
-  var LEGACY_TOPIC_KEY = 'ricky2.topics';
-  var LEGACY_PROGRESS_KEY = 'ricky2.progress';
-  var LEGACY_THEME_KEY = 'ricky2.theme';
 
   var studies = [];
   var sections = [];
@@ -170,7 +170,7 @@
 
   function renderLog() {
     var items = [
-      'Steve bounced in and started a study session on this device.'
+      'Ricky 2 bounced in and started a study session on this device.'
     ];
     studies.forEach(function (study) {
       items.push('Read study document: "' + study.title + '" (' + study.sections.length + ' sections).');
@@ -210,7 +210,7 @@
 
   function loadTopics() {
     var parsed = null;
-    try { parsed = JSON.parse(readStore(TOPIC_KEY) || readStore(POGO_TOPIC_KEY) || readStore(LEGACY_TOPIC_KEY) || '[]'); } catch (e) { parsed = []; }
+    try { parsed = JSON.parse(readStore(TOPIC_KEY) || readStore(STEVE_TOPIC_KEY) || readStore(POGO_TOPIC_KEY) || '[]'); } catch (e) { parsed = []; }
     topics = Array.isArray(parsed) ? parsed.filter(function (t) {
       return t && typeof t.title === 'string' && Array.isArray(t.paragraphs) && t.paragraphs.length;
     }) : [];
@@ -247,7 +247,7 @@
 
   function loadProgress() {
     var parsed = null;
-    try { parsed = JSON.parse(readStore(PROGRESS_KEY) || readStore(POGO_PROGRESS_KEY) || readStore(LEGACY_PROGRESS_KEY) || '{}'); } catch (e) { parsed = {}; }
+    try { parsed = JSON.parse(readStore(PROGRESS_KEY) || readStore(STEVE_PROGRESS_KEY) || readStore(POGO_PROGRESS_KEY) || '{}'); } catch (e) { parsed = {}; }
     progress = (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
   }
 
@@ -307,7 +307,7 @@
   }
 
   function initTheme() {
-    applyTheme(readStore(THEME_KEY) === 'light' || readStore(POGO_THEME_KEY) === 'light' || readStore(LEGACY_THEME_KEY) === 'light' ? 'light' : 'dark');
+    applyTheme(readStore(THEME_KEY) === 'light' || readStore(STEVE_THEME_KEY) === 'light' || readStore(POGO_THEME_KEY) === 'light' ? 'light' : 'dark');
     var btn = el('theme-toggle');
     if (!btn) { return; }
     btn.addEventListener('click', function () {
@@ -321,14 +321,14 @@
 
   function backupMarkdown() {
     var payload = {
-      app: 'Steve',
+      app: 'AI Ricky',
       app_version: 1,
       exportedAt: new Date().toISOString(),
       topics: topics,
       progress: progress
     };
     var lines = [];
-    lines.push('# Steve backup');
+    lines.push('# AI Ricky backup');
     lines.push('');
     lines.push('Exported ' + payload.exportedAt + '.');
     lines.push('');
@@ -370,7 +370,7 @@
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
-    a.download = 'steve-backup-' + new Date().toISOString().slice(0, 10) + '.md';
+    a.download = 'ai-ricky-backup-' + new Date().toISOString().slice(0, 10) + '.md';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -385,7 +385,7 @@
     var raw = jsonMatch ? jsonMatch[1] : String(text);
     var data = JSON.parse(raw);
     if (!data || typeof data !== 'object') { throw new Error('not a backup'); }
-    if (data.app && data.app !== 'Steve' && data.app !== 'AI Ricky') { throw new Error('not a Steve backup'); }
+    if (data.app && data.app !== 'AI Ricky' && data.app !== 'Steve' && data.app !== 'Pogo') { throw new Error('not an AI Ricky backup'); }
 
     var nextTopics = [];
     if (Array.isArray(data.topics)) {
@@ -435,7 +435,7 @@
           (r.progress === 1 ? '' : 's') + '.';
         el('status').textContent = 'Backup unpacked';
       } catch (err) {
-        el('backup-status').textContent = 'That file did not look like a Steve backup. Nothing was changed.';
+        el('backup-status').textContent = 'That file did not look like an AI Ricky backup. Nothing was changed.';
       }
     };
     reader.onerror = function () {
@@ -565,10 +565,10 @@
     var q = question.trim();
     var lower = q.toLowerCase();
     if (/^(hi|hello|hey|yo)\b/.test(lower)) {
-      return { html: '<p>Steve here! Ready to play — ask me anything about what I have studied.</p>', source: null };
+      return { html: '<p>Ricky 2 here! Ready to play — ask me anything about what I have studied.</p>', source: null };
     }
     if (/who are you|your name|what are you/.test(lower)) {
-      return { html: '<p>I am Steve, your minty little study buddy. I learn the documents I am given and answer from them.</p>', source: null };
+      return { html: '<p>I am Ricky 2, your minty little study buddy. I learn the documents I am given and answer from them.</p>', source: null };
     }
     if (/what did you study|summary|summarize|summarise|overview/.test(lower)) {
       var names = studies.map(function (s) { return s.title; }).join(', ');
@@ -591,7 +591,7 @@
     var wrap = document.createElement('div');
     wrap.className = 'msg ' + role;
     var inner = '';
-    if (role === 'bot') { inner += '<div class="who">STEVE</div>'; }
+    if (role === 'bot') { inner += '<div class="who">RICKY 2</div>'; }
     inner += '<div class="body">' + html + '</div>';
     if (source) { inner += '<div class="src">Straight from: ' + escapeHtml(source) + '</div>'; }
     wrap.innerHTML = inner;
@@ -615,7 +615,7 @@
     stopSpeaking();
     var typing = document.createElement('div');
     typing.className = 'msg bot';
-    typing.innerHTML = '<div class="who">STEVE</div><div class="body typing">Rummaging in my toy box…</div>';
+    typing.innerHTML = '<div class="who">RICKY 2</div><div class="body typing">Rummaging in my toy box…</div>';
     var chat = el('chat');
     chat.appendChild(typing);
     chat.scrollTop = chat.scrollHeight;
@@ -794,8 +794,8 @@
 
   function questionPool() {
     var items = quizBank ? quizBank.slice() : [];
-    if (window.SteveTopicQuiz || window.RickyTopicQuiz) {
-      var builder = window.SteveTopicQuiz || window.RickyTopicQuiz;
+    if (window.RickyTopicQuiz || window.PogoTopicQuiz) {
+      var builder = window.RickyTopicQuiz || window.PogoTopicQuiz;
       items = items.concat(builder.buildQuestions(topics, vocabulary()));
     }
     return items;
@@ -893,7 +893,7 @@
       }
       body.innerHTML =
         '<div class="quiz-intro">' +
-          '<p class="muted">' + total + ' multiple-choice questions drawn from Steve\'s studied notes' +
+          '<p class="muted">' + total + ' multiple-choice questions drawn from Ricky 2\'s studied notes' +
           (topics.length ? ' and the ' + topics.length + ' topic' + (topics.length === 1 ? '' : 's') + ' taught to him' : '') +
           '. Every answer is checked and explained, so no peeking needed!</p>' +
         '</div>' +
@@ -955,7 +955,7 @@
       return;
     }
     if (!paragraphs.length) {
-      status.textContent = 'Paste some material for Steve to study.';
+      status.textContent = 'Paste some material for Ricky 2 to study.';
       textEl.focus();
       return;
     }
@@ -1044,7 +1044,7 @@
       buildIndex();
 
       if (!studies.length) {
-        el('doc').innerHTML = '<p class="muted">Steve could not load the study files. Give the toy a little tap and try again.</p>';
+        el('doc').innerHTML = '<p class="muted">Ricky 2 could not load the study files. Give the toy a little tap and try again.</p>';
         el('status').textContent = 'Studies did not load';
       } else {
         el('status').textContent = topics.length
