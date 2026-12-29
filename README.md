@@ -4,9 +4,10 @@ Ricky 2 — a study companion web app. It loads the study document in `knowledge
 
 ## Files
 
-- `index.html` — the app shell (Study, Ask, Log, Teach tabs)
+- `index.html` — the app shell (Study, Ask, Log, Teach, Quiz tabs)
 - `styles.css` — dark lab theme
-- `app.js` — loads and renders the studies, saves taught topics, keyword Q&A over the notes
+- `app.js` — loads and renders the studies, saves taught topics, keyword Q&A over the notes, and the quiz
 - `knowledge/quantum-ai-bots.md` — the study on quantum AI bots
+- `knowledge/quiz.json` — the quiz question bank drawn from the study
 
 Runs as plain static files with no build step. Tap Run to open the preview.

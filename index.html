@@ -21,6 +21,7 @@
       <button class="tab" data-view="ask" role="tab">Ask</button>
       <button class="tab" data-view="log" role="tab">Log</button>
       <button class="tab" data-view="teach" role="tab">Teach</button>
+      <button class="tab" data-view="quiz" role="tab">Quiz</button>
     </nav>
   </header>
 
@@ -52,6 +53,17 @@
       <h2>Study log</h2>
       <ul class="log" id="log"></ul>
       <p class="muted">Ricky 2 read one source document and filed its notes. Nothing is sent off this device.</p>
+    </section>
+
+    <section id="view-quiz" class="view">
+      <div class="quiz-head">
+        <div>
+          <h2>Quiz</h2>
+          <p class="muted" id="quiz-sub">Multiple choice from the study document</p>
+        </div>
+        <div class="score-pill" id="quiz-score">0 / 0</div>
+      </div>
+      <div id="quiz-body"></div>
     </section>
 
     <section id="view-teach" class="view">

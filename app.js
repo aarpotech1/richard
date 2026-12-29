@@ -2,10 +2,13 @@
   'use strict';
 
   var SOURCE = 'knowledge/quantum-ai-bots.md';
+  var QUIZ_SOURCE = 'knowledge/quiz.json';
   var STORAGE_KEY = 'ricky2.topics';
   var sections = [];
   var topics = [];
   var entries = [];
+  var quizBank = null;
+  var quiz = { questions: [], index: 0, score: 0, answered: 0, active: false, chosen: null };
   var docTitle = 'Study: Quantum AI Bots';
   var startedAt = Date.now();
 
@@ -275,6 +278,170 @@
     });
   }
 
+  // ---- Quiz ----
+
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i];
+      a[i] = a[j];
+      a[j] = tmp;
+    }
+    return a;
+  }
+
+  function loadQuiz() {
+    return fetch(QUIZ_SOURCE, { cache: 'no-store' })
+      .then(function (r) {
+        if (!r.ok) { throw new Error('HTTP ' + r.status); }
+        return r.json();
+      })
+      .then(function (data) {
+        if (!Array.isArray(data)) { throw new Error('bad bank'); }
+        quizBank = data.filter(function (item) {
+          return item && typeof item.q === 'string' &&
+            Array.isArray(item.choices) && item.choices.length >= 2 &&
+            typeof item.answer === 'number' && item.answer >= 0 && item.answer < item.choices.length &&
+            typeof item.explain === 'string';
+        });
+      })
+      .catch(function () { quizBank = []; });
+  }
+
+  function updateScore() {
+    el('quiz-score').textContent = quiz.score + ' / ' + quiz.answered;
+  }
+
+  function startQuiz() {
+    quiz.questions = shuffle(quizBank).map(function (item) {
+      var choices = item.choices.map(function (text, i) {
+        return { text: text, correct: i === item.answer };
+      });
+      return {
+        q: item.q,
+        choices: shuffle(choices),
+        explain: item.explain,
+        section: item.section || ''
+      };
+    });
+    quiz.index = 0;
+    quiz.score = 0;
+    quiz.answered = 0;
+    quiz.chosen = null;
+    quiz.active = true;
+    updateScore();
+    renderQuiz();
+  }
+
+  function correctIndex(item) {
+    for (var i = 0; i < item.choices.length; i++) {
+      if (item.choices[i].correct) { return i; }
+    }
+    return 0;
+  }
+
+  function chooseAnswer(picked) {
+    if (quiz.chosen !== null) { return; }
+    var item = quiz.questions[quiz.index];
+    var right = correctIndex(item);
+    quiz.chosen = picked;
+    quiz.answered++;
+    var correct = picked === right;
+    if (correct) { quiz.score++; }
+    updateScore();
+
+    var buttons = document.querySelectorAll('#quiz-body .choice');
+    Array.prototype.forEach.call(buttons, function (b, i) {
+      b.disabled = true;
+      if (i === right) { b.classList.add('is-right'); }
+      else if (i === picked) { b.classList.add('is-wrong'); }
+      else { b.classList.add('is-dim'); }
+    });
+
+    var feedback = el('quiz-feedback');
+    var last = quiz.index + 1 >= quiz.questions.length;
+    feedback.innerHTML =
+      '<div class="explain">' +
+        '<div class="verdict ' + (correct ? 'good' : 'bad') + '">' +
+          (correct ? 'Correct' : 'Not quite — the answer is: ' + escapeHtml(item.choices[right].text)) +
+        '</div>' +
+        '<p>' + escapeHtml(item.explain) + '</p>' +
+        (item.section ? '<div class="src">From: ' + escapeHtml(item.section) + '</div>' : '') +
+        '<div class="quiz-actions"><button class="btn" id="quiz-next">' +
+          (last ? 'See results' : 'Next question') +
+        '</button></div>' +
+      '</div>';
+    el('quiz-next').addEventListener('click', function () {
+      quiz.index++;
+      quiz.chosen = null;
+      renderQuiz();
+    });
+  }
+
+  function renderQuiz() {
+    var body = el('quiz-body');
+    if (!body) { return; }
+
+    if (quizBank === null) {
+      body.innerHTML = '<p class="muted">Loading the questions…</p>';
+      return;
+    }
+
+    if (!quizBank.length) {
+      body.innerHTML = '<p class="muted">Quiz unavailable — the question bank could not be loaded.</p>';
+      return;
+    }
+
+    if (!quiz.active) {
+      body.innerHTML =
+        '<div class="quiz-intro">' +
+          '<p class="muted">' + quizBank.length + ' multiple-choice questions drawn from Ricky 2\'s notes on quantum AI bots. ' +
+          'Every answer is checked and explained.</p>' +
+        '</div>' +
+        '<div class="quiz-actions"><button class="btn" id="quiz-start">Start quiz</button></div>';
+      el('quiz-start').addEventListener('click', startQuiz);
+      return;
+    }
+
+    if (quiz.index >= quiz.questions.length) {
+      var total = quiz.questions.length;
+      var pct = Math.round((quiz.score / total) * 100);
+      var verdict = pct === 100 ? 'Perfect — you know the study cold.'
+        : pct >= 75 ? 'Strong score. The notes cover the rest.'
+        : pct >= 50 ? 'A fair start. A re-read of the study will lift this.'
+        : 'Worth another pass through the study notes.';
+      body.innerHTML =
+        '<div class="quiz-result">' +
+          '<p class="muted">Quiz complete</p>' +
+          '<div class="big">' + quiz.score + ' / ' + total + '</div>' +
+          '<p class="muted">' + verdict + '</p>' +
+        '</div>' +
+        '<div class="quiz-actions"><button class="btn" id="quiz-again">Play again</button></div>';
+      el('quiz-again').addEventListener('click', startQuiz);
+      return;
+    }
+
+    var item = quiz.questions[quiz.index];
+    var pctDone = Math.round((quiz.index / quiz.questions.length) * 100);
+    body.innerHTML =
+      '<div class="quiz-bar"><span style="width:' + pctDone + '%"></span></div>' +
+      '<div class="quiz-card">' +
+        '<div class="qnum">Question ' + (quiz.index + 1) + ' of ' + quiz.questions.length + '</div>' +
+        '<div class="question">' + escapeHtml(item.q) + '</div>' +
+        '<div class="choices">' +
+          item.choices.map(function (c, i) {
+            return '<button class="choice" data-i="' + i + '">' + escapeHtml(c.text) + '</button>';
+          }).join('') +
+        '</div>' +
+        '<div id="quiz-feedback"></div>' +
+      '</div>';
+
+    Array.prototype.forEach.call(body.querySelectorAll('.choice'), function (b, i) {
+      b.addEventListener('click', function () { chooseAnswer(i); });
+    });
+  }
+
   function handleTeach(e) {
     e.preventDefault();
     var titleEl = el('teach-title');
@@ -316,6 +483,8 @@
     el('ask-form').addEventListener('submit', handleAsk);
     el('teach-form').addEventListener('submit', handleTeach);
     loadTopics();
+    renderQuiz();
+    loadQuiz().then(renderQuiz);
 
     fetch(SOURCE, { cache: 'no-store' })
       .then(function (r) {
