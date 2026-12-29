@@ -100,8 +100,10 @@ def render_svg(spec: ChassisSpec, deck: str) -> str:
     return "\n".join(lines) + "\n"
 
 
-def export_bundle(out_dir: str = "out_math_accel_chassis_2x") -> None:
+def export_bundle(out_dir: str | Path | None = None) -> None:
     spec = ChassisSpec()
+    if out_dir is None:
+        out_dir = Path(__file__).resolve().parent / "out"
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     (out / "bottom_deck.svg").write_text(render_svg(spec, "bottom"), encoding="utf-8")

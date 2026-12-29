@@ -18,10 +18,10 @@ Runs as plain static files with no build step. Tap Run to open the preview.
 
 ## Math tool
 
-`tools/math_tool.py` designs the double-capacity math accelerator chassis (32×32 systolic PE array, 1,024 PEs) and writes its bundle to `out_math_accel_chassis_2x/`:
+`math_accel_chassis_2x/` is the standalone double-capacity math accelerator chassis design (32×32 systolic PE array, 1,024 PEs). Its generator is `math_accel_chassis_2x/math_tool.py` and its files live in `math_accel_chassis_2x/out/`:
 
 ```bash
-python tools/math_tool.py
+python math_accel_chassis_2x/math_tool.py
 ```
 
-It produces `bottom_deck.svg`, `top_deck.svg` and `chassis_manifest.json` for a 300 × 256 mm two-plate chassis with a 76 mm top-deck fan. The original 16×16 chassis generator and bundle remain in `tools/chassis_generator.py` and `out_math_accel_chassis/`.
+It produces `bottom_deck.svg`, `top_deck.svg` and `chassis_manifest.json` for a 300 × 256 mm two-plate chassis with a 76 mm top-deck fan. See `math_accel_chassis_2x/README.md`. The original 16×16 chassis generator and bundle remain in `tools/chassis_generator.py` and `out_math_accel_chassis/`.
