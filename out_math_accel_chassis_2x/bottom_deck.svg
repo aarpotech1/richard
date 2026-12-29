@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300.0mm" height="256.0mm" viewBox="0 0 300.0 256.0">
+  <rect x="0" y="0" width="300.0" height="256.0" rx="8.0" fill="none" stroke="#111" stroke-width="0.35"/>
+  <circle cx="8.0" cy="8.0" r="1.6" fill="none" stroke="#c00" stroke-width="0.25"/>
+  <circle cx="8.0" cy="89.6" r="1.6" fill="none" stroke="#c00" stroke-width="0.25"/>
+  <circle cx="8.0" cy="166.4" r="1.6" fill="none" stroke="#c00" stroke-width="0.25"/>
+  <circle cx="8.0" cy="248.0" r="1.6" fill="none" stroke="#c00" stroke-width="0.25"/>
+  <circle cx="105.0" cy="8.0" r="1.6" fill="none" stroke="#c00" stroke-width="0.25"/>
+  <circle cx="105.0" cy="248.0" r="1.6" fill="none" stroke="#c00" stroke-width="0.25"/>
+  <circle cx="150.0" cy="8.0" r="1.6" fill="none" stroke="#c00" stroke-width="0.25"/>
+  <circle cx="150.0" cy="248.0" r="1.6" fill="none" stroke="#c00" stroke-width="0.25"/>
+  <circle cx="195.0" cy="8.0" r="1.6" fill="none" stroke="#c00" stroke-width="0.25"/>
+  <circle cx="195.0" cy="248.0" r="1.6" fill="none" stroke="#c00" stroke-width="0.25"/>
+  <circle cx="292.0" cy="8.0" r="1.6" fill="none" stroke="#c00" stroke-width="0.25"/>
+  <circle cx="292.0" cy="89.6" r="1.6" fill="none" stroke="#c00" stroke-width="0.25"/>
+  <circle cx="292.0" cy="166.4" r="1.6" fill="none" stroke="#c00" stroke-width="0.25"/>
+  <circle cx="292.0" cy="248.0" r="1.6" fill="none" stroke="#c00" stroke-width="0.25"/>
+  <rect x="54.7" y="32.7" width="190.6" height="190.6" rx="2" fill="none" stroke="#06c" stroke-width="0.25" stroke-dasharray="1.5,1"/>
+  <rect x="12.0" y="32.7" width="36.0" height="190.6" rx="2" fill="none" stroke="#06c" stroke-width="0.25" stroke-dasharray="1.5,1"/>
+  <rect x="54.7" y="10.0" width="190.6" height="18.0" rx="2" fill="none" stroke="#06c" stroke-width="0.25" stroke-dasharray="1.5,1"/>
+  <rect x="250.0" y="32.7" width="38.0" height="190.6" rx="2" fill="none" stroke="#06c" stroke-width="0.25" stroke-dasharray="1.5,1"/>
+  <rect x="90.0" y="230.0" width="120.0" height="10.0" rx="2" fill="none" stroke="#c00" stroke-width="0.25"/>
+</svg>

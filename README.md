@@ -15,3 +15,13 @@ The full design of the build is in [docs/DESIGN.md](docs/DESIGN.md), which Ricky
 - `docs/DESIGN.md` — the design of Ricky 2
 
 Runs as plain static files with no build step. Tap Run to open the preview.
+
+## Math tool
+
+`tools/math_tool.py` designs the double-capacity math accelerator chassis (32×32 systolic PE array, 1,024 PEs) and writes its bundle to `out_math_accel_chassis_2x/`:
+
+```bash
+python tools/math_tool.py
+```
+
+It produces `bottom_deck.svg`, `top_deck.svg` and `chassis_manifest.json` for a 300 × 256 mm two-plate chassis with a 76 mm top-deck fan. The original 16×16 chassis generator and bundle remain in `tools/chassis_generator.py` and `out_math_accel_chassis/`.
